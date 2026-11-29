@@ -1,79 +1,79 @@
 {
   "season_number": 1,
-  "race_number": 9,
-  "total_day": 9,
+  "race_number": 10,
+  "total_day": 10,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
-      "points": 27,
+      "points": 32,
       "wins": 1,
-      "kos": 6,
-      "races": 8,
-      "rank_sum": 35
+      "kos": 7,
+      "races": 9,
+      "rank_sum": 37
     },
     "pip": {
       "points": 18,
       "wins": 1,
-      "kos": 5,
-      "races": 8,
-      "rank_sum": 46
+      "kos": 6,
+      "races": 9,
+      "rank_sum": 55
     },
     "boing": {
       "points": 5,
       "wins": 0,
       "kos": 4,
-      "races": 8,
-      "rank_sum": 56
+      "races": 9,
+      "rank_sum": 66
     },
     "sly": {
       "points": 6,
       "wins": 0,
-      "kos": 2,
-      "races": 8,
-      "rank_sum": 45
+      "kos": 3,
+      "races": 9,
+      "rank_sum": 53
     },
     "grumble": {
       "points": 10,
       "wins": 0,
-      "kos": 5,
-      "races": 8,
-      "rank_sum": 51
+      "kos": 6,
+      "races": 9,
+      "rank_sum": 57
     },
     "dash": {
       "points": 12,
       "wins": 1,
       "kos": 4,
-      "races": 8,
-      "rank_sum": 53
+      "races": 9,
+      "rank_sum": 60
     },
     "magneto": {
-      "points": 32,
+      "points": 35,
       "wins": 2,
-      "kos": 9,
-      "races": 8,
-      "rank_sum": 31
+      "kos": 10,
+      "races": 9,
+      "rank_sum": 34
     },
     "floater": {
       "points": 6,
       "wins": 0,
-      "kos": 3,
-      "races": 8,
-      "rank_sum": 41
+      "kos": 5,
+      "races": 9,
+      "rank_sum": 46
     },
     "juggernaut": {
-      "points": 31,
-      "wins": 2,
-      "kos": 13,
-      "races": 8,
-      "rank_sum": 38
+      "points": 43,
+      "wins": 3,
+      "kos": 15,
+      "races": 9,
+      "rank_sum": 39
     },
     "glitch": {
       "points": 13,
       "wins": 1,
       "kos": 1,
-      "races": 8,
-      "rank_sum": 44
+      "races": 9,
+      "rank_sum": 48
     }
   },
   "playoff": {
