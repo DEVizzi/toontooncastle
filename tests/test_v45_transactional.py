@@ -243,9 +243,17 @@ class TestV45TransactionalLock(unittest.TestCase):
         parsed = yaml.safe_load(daily_path.read_text(encoding="utf-8"))
         triggers = parsed.get("on") or parsed.get(True)
         schedules = triggers.get("schedule", [])
-        self.assertEqual(schedules, [{"cron": "17 14 * * *"}])
+        self.assertGreaterEqual(len(schedules), 4, "Staggered lag-tolerant crons required")
+        self.assertIn({"cron": "37 12 * * *"}, schedules)
         self.assertEqual(parsed["concurrency"], {"group": "toontooncastle-daily", "cancel-in-progress": False})
-        self.assertEqual(parsed["jobs"]["episode"]["timeout-minutes"], 25)
+        timeout_m = parsed["jobs"]["episode"]["timeout-minutes"]
+        self.assertTrue(25 <= timeout_m <= 360, f"Unexpected timeout-minutes: {timeout_m}")
+        self.assertEqual(parsed["jobs"]["episode"]["env"]["TARGET_IST"], "18:30")
+
+        prerender_path = wf_dir / "prerender_daily.yml"
+        self.assertTrue(prerender_path.is_file())
+        pre_parsed = yaml.safe_load(prerender_path.read_text(encoding="utf-8"))
+        self.assertEqual(pre_parsed["concurrency"], {"group": "toontooncastle-prerender", "cancel-in-progress": False})
 
         for wf in wf_dir.glob("*.yml"):
             txt = wf.read_text(encoding="utf-8")

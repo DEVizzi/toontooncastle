@@ -25,6 +25,7 @@ import datetime as dt
 import json
 import os
 import random
+import shutil
 import signal
 import subprocess
 import sys
@@ -37,7 +38,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.publish import alerts, engage, instagram, validate, youtube  # noqa: E402
+from src.publish import alerts, engage, instagram, prerender, schedule, validate, youtube  # noqa: E402
 from src.state import league  # noqa: E402
 
 STATE_DIR = ROOT / "state"
@@ -46,28 +47,27 @@ STATE_FILES = ("season_state.json", "episode_history.json", "hall_of_fame.json")
 DEFAULT_TIMEOUT_S = 600.0
 DEFAULT_RETRY_WAIT_S = 15.0
 MAX_ATTEMPTS = 2
+RELEASE_LEAD_BUFFER_S = 5.0
+MAX_WORKER_RELEASE_WAIT_S = 660.0
 
 
 def utc_today_str(now: dt.datetime | None = None) -> str:
-    cur = now or dt.datetime.now(dt.timezone.utc)
-    return cur.astimezone(dt.timezone.utc).strftime("%Y-%m-%d")
+    return schedule.utc_today_str(now)
 
 
-def is_today_published(state_dir: Path = STATE_DIR, today_utc: str | None = None) -> bool:
-    """Returns True if `episode_history.json` already has a `published: true` entry for `today_utc`."""
-    day_str = today_utc or utc_today_str()
-    hist_path = state_dir / "episode_history.json"
-    if not hist_path.is_file():
-        return False
-    try:
-        raw = json.loads(hist_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return False
-    entries = raw.get("entries", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
-    return any(
-        isinstance(e, dict) and e.get("utc_date") == day_str and e.get("published") is True
-        for e in entries
-    )
+def ist_today_str(now: dt.datetime | None = None) -> str:
+    return schedule.ist_today_str(now)
+
+
+def is_today_published(
+    state_dir: Path = STATE_DIR,
+    today_utc: str | None = None,
+    today_ist: str | None = None,
+) -> bool:
+    """Returns True if `episode_history.json` already has a `published: true` entry for today (UTC or IST)."""
+    day_utc = today_utc or utc_today_str()
+    day_ist = today_ist if today_ist is not None else (None if today_utc is not None else ist_today_str())
+    return schedule.is_day_published(state_dir, day_utc, day_ist)
 
 
 def snapshot_state(state_dir: Path = STATE_DIR) -> dict[str, bytes | None]:
@@ -211,6 +211,9 @@ def _worker_execute(
     privacy: str,
     brand_stills: bool,
     no_audio: bool = False,
+    prerender_only: bool = False,
+    staged_mp4: Path | None = None,
+    release_at_utc: str | None = None,
 ) -> int:
     """Executes Steps A-C inside the watchdog-monitored child process group."""
     from src import main as ep_main
@@ -218,21 +221,45 @@ def _worker_execute(
     manifest: dict[str, Any] = {"stage": "step_a_render", "seed": seed, "mp4": str(out_mp4)}
     _write_manifest(manifest_path, manifest)
 
-    cli_args = [
-        "--dry-run" if dry_run else "--stage-only",
-        "--seed", str(seed),
-        "--out", str(out_mp4),
-    ]
-    if brand_stills:
-        cli_args.append("--brand-stills")
-    if no_audio:
-        cli_args.append("--no-audio")
+    reused_staged = False
+    if staged_mp4 is not None and not dry_run and not prerender_only:
+        ok, reason, _ = prerender.verify_staged_bundle(staged_mp4, STATE_DIR)
+        if ok:
+            try:
+                fails = validate.validate(str(staged_mp4))
+            except (ValueError, FileNotFoundError, RuntimeError, subprocess.TimeoutExpired) as exc:
+                fails = [str(exc)]
+            if not fails:
+                out_mp4.parent.mkdir(parents=True, exist_ok=True)
+                if staged_mp4.resolve() != out_mp4.resolve():
+                    shutil.copy2(staged_mp4, out_mp4)
+                    shutil.copy2(staged_mp4.with_suffix(".json"), out_mp4.with_suffix(".json"))
+                reused_staged = True
+                manifest["used_prerender"] = True
+                _write_manifest(manifest_path, manifest)
+                print(f"[STEP A] Reusing verified pre-rendered bundle: {reason} (skipped render & Gemini)", flush=True)
+            else:
+                print(f"[STEP A WARN] Pre-rendered bundle failed ffprobe/zoom gate ({'; '.join(fails)}); rendering fresh.",
+                      flush=True)
+        else:
+            print(f"[STEP A WARN] Pre-rendered bundle unusable ({reason}); rendering fresh.", flush=True)
 
-    rc = ep_main.main(cli_args)
-    if rc != 0:
-        manifest["error"] = f"Step A render/gate exited with code {rc}"
-        _write_manifest(manifest_path, manifest)
-        return rc
+    if not reused_staged:
+        cli_args = [
+            "--dry-run" if dry_run else "--stage-only",
+            "--seed", str(seed),
+            "--out", str(out_mp4),
+        ]
+        if brand_stills:
+            cli_args.append("--brand-stills")
+        if no_audio:
+            cli_args.append("--no-audio")
+
+        rc = ep_main.main(cli_args)
+        if rc != 0:
+            manifest["error"] = f"Step A render/gate exited with code {rc}"
+            _write_manifest(manifest_path, manifest)
+            return rc
 
     if dry_run:
         fails = validate.validate(str(out_mp4))
@@ -247,7 +274,25 @@ def _worker_execute(
         _write_manifest(manifest_path, manifest)
         return 0
 
-    meta_json = json.loads(out_mp4.with_suffix(".json").read_text(encoding="utf-8"))
+    meta_path = out_mp4.with_suffix(".json")
+    meta_json = json.loads(meta_path.read_text(encoding="utf-8"))
+
+    if prerender_only:
+        s_num, r_num, tag, digest = schedule.read_season_info(STATE_DIR)
+        meta_json["prerender_meta"] = {
+            "season": s_num,
+            "race": r_num,
+            "tag": tag,
+            "state_hash": digest,
+            "seed": seed,
+            "rendered_utc": schedule.format_utc_rfc3339(dt.datetime.now(dt.timezone.utc)),
+        }
+        league.atomic_write_json(meta_path, meta_json)
+        manifest.update(stage="prerender_complete", prerender_tag=tag)
+        _write_manifest(manifest_path, manifest)
+        print(f"[PRERENDER STEP A OK] {out_mp4} stamped for `{tag}` (state/ untouched)", flush=True)
+        return 0
+
     pub_meta = meta_json["upload_metadata"]
 
     # Step B: Stage temporary MP4 asset -> create Instagram Reels container -> poll until FINISHED (no publish yet)
@@ -261,6 +306,19 @@ def _worker_execute(
     creation_id = instagram.prepare_reel_container(video_url, pub_meta["ig_caption"])
     manifest.update(ig_creation_id=creation_id)
     _write_manifest(manifest_path, manifest)
+
+    # Optional precision release gate: hold ready IG container until ~5s before target 6:30 PM IST
+    if release_at_utc and str(release_at_utc).strip():
+        clean_ts = schedule.validate_rfc3339(release_at_utc)
+        target_dt = dt.datetime.fromisoformat(clean_ts.replace("Z", "+00:00"))
+        fire_dt = target_dt - dt.timedelta(seconds=RELEASE_LEAD_BUFFER_S)
+        rem_s = (fire_dt - dt.datetime.now(dt.timezone.utc)).total_seconds()
+        if 0 < rem_s <= MAX_WORKER_RELEASE_WAIT_S:
+            manifest.update(stage="step_b_wait_release", release_at_utc=clean_ts)
+            _write_manifest(manifest_path, manifest)
+            schedule.sleep_until(fire_dt, max_sleep_s=MAX_WORKER_RELEASE_WAIT_S, heartbeat_s=60.0, label="RELEASE GATE")
+        elif rem_s > MAX_WORKER_RELEASE_WAIT_S:
+            raise RuntimeError(f"release_at_utc is {rem_s:.0f}s away (exceeds worker gate {MAX_WORKER_RELEASE_WAIT_S:.0f}s)")
 
     # Step C: Upload YouTube Short -> immediately call IG media_publish
     manifest.update(stage="step_c_yt_upload")
@@ -290,8 +348,11 @@ def _commit_step_d(
     state_dir: Path,
     commit_git: bool,
     today_utc: str,
+    today_ist: str | None = None,
+    prerender_tag: str | None = None,
+    cleanup_prerender_fn: Callable[[str], bool] = prerender.delete_prerender_release,
 ) -> bool:
-    """Step D: Delete temporary IG release, atomically advance & push `state/*.json`, and remove local `.mp4`."""
+    """Step D: Delete temporary IG release, atomically advance & push `state/*.json`, clean pre-render release, remove local `.mp4`."""
     ig_tag = str(manifest.get("ig_release_tag") or "").strip()
     if ig_tag:
         instagram.cleanup_ephemeral_release_by_tag(ig_tag)
@@ -303,6 +364,8 @@ def _commit_step_d(
     entry = dict(pending["history_entry"])
     entry.update(
         utc_date=today_utc,
+        ist_date=today_ist or ist_today_str(),
+        published_utc=schedule.format_utc_rfc3339(dt.datetime.now(dt.timezone.utc)),
         published=True,
         youtube_id=manifest.get("yt_video_id"),
         instagram_id=manifest.get("ig_media_id"),
@@ -324,6 +387,14 @@ def _commit_step_d(
             dry_run=False,
         )
         print(f"[STEP D] git_commit_state_safe: {pushed}", flush=True)
+
+    pre_tag = str(prerender_tag or "").strip()
+    if pre_tag:
+        try:
+            cleaned = bool(cleanup_prerender_fn(pre_tag))
+            print(f"[STEP D] deleted consumed pre-render release `{pre_tag}`: {cleaned}", flush=True)
+        except Exception as exc:  # noqa: BLE001 - best-effort cleanup after live publish
+            print(f"[STEP D WARN] pre-render release cleanup error ({type(exc).__name__})", flush=True)
 
     _delete_local_media(out_mp4, preserve_dry_run=False)
     return pushed
@@ -372,13 +443,61 @@ def run_transactional_pipeline(
     alert_fn: Callable[[str, str], bool] = alerts.open_alert_issue,
     seed_override: int | None = None,
     engage_fn: Callable[[str | None, str | None, dict[str, Any]], dict[str, Any]] | None = engage.post_launch_engagement,
+    prerender_only: bool = False,
+    staged_mp4: Path | None = None,
+    prerender_tag: str | None = None,
+    target_ist: str | None = None,
+    enforce_window: bool = False,
+    early_window_min: int = schedule.DEFAULT_EARLY_WINDOW_MIN,
+    late_window_min: int = schedule.DEFAULT_LATE_WINDOW_MIN,
+    cleanup_prerender_fn: Callable[[str], bool] = prerender.delete_prerender_release,
+    now_fn: Callable[[], dt.datetime] | None = None,
+    sleep_fn: Callable[[float], Any] = time.sleep,
 ) -> int:
-    today_utc = utc_today_str()
-    if not dry_run and not force_run and is_today_published(state_dir=state_dir, today_utc=today_utc):
-        print(f"[DUPLICATE GUARD] Episode for {today_utc} is already marked published=true; exiting 0.", flush=True)
+    get_now = now_fn or (lambda: dt.datetime.now(dt.timezone.utc))
+    now_dt = get_now()
+    today_utc = utc_today_str(now_dt)
+    today_ist = ist_today_str(now_dt)
+
+    if not dry_run and not prerender_only and not force_run and is_today_published(
+        state_dir=state_dir, today_utc=today_utc, today_ist=today_ist,
+    ):
+        print(f"[DUPLICATE GUARD] Episode for UTC={today_utc} / IST={today_ist} is already published=true; exiting 0.",
+              flush=True)
         return 0
 
-    target_mp4 = (out_mp4 or (OUTPUT_DIR / ("dry_run_s1_e1.mp4" if dry_run else "episode.mp4"))).resolve()
+    release_at_utc: str | None = None
+    if not dry_run and not prerender_only and target_ist and str(target_ist).strip():
+        status, target_dt_ist, delta_s = schedule.evaluate_publish_window(
+            str(target_ist).strip(), early_window_min, late_window_min, now=now_dt,
+        )
+        if enforce_window and status in ("too_early", "too_late"):
+            cur_ist_s = now_dt.astimezone(schedule.IST).strftime("%Y-%m-%d %H:%M IST")
+            print(
+                f"[WINDOW GUARD] {cur_ist_s} is `{status}` for {target_ist} IST "
+                f"(delta={delta_s / 60:+.1f}m, allowed=[-{early_window_min}m, +{late_window_min}m]); skipping.",
+                flush=True,
+            )
+            return 0
+        if status == "wait":
+            staged_ok = bool(staged_mp4 and prerender.verify_staged_bundle(staged_mp4, state_dir)[0])
+            lead_s = 240 if staged_ok else 480
+            wake_at = target_dt_ist.astimezone(dt.timezone.utc) - dt.timedelta(seconds=lead_s)
+            schedule.sleep_until(
+                wake_at,
+                max_sleep_s=(max(0, int(early_window_min)) + 5) * 60,
+                label="PUBLISH HOLD",
+                sleep_fn=sleep_fn,
+                now_fn=get_now,
+            )
+            release_at_utc = schedule.format_utc_rfc3339(target_dt_ist)
+            # Refresh current dates after any hold across UTC midnight (never happens near 13:00 UTC, defensive)
+            now_dt = get_now()
+            today_utc = utc_today_str(now_dt)
+            today_ist = ist_today_str(now_dt)
+
+    default_name = "dry_run_s1_e1.mp4" if dry_run else "episode.mp4"
+    target_mp4 = (out_mp4 or (OUTPUT_DIR / default_name)).resolve()
     target_mp4.parent.mkdir(parents=True, exist_ok=True)
 
     rng = random.SystemRandom()
@@ -405,10 +524,18 @@ def run_transactional_pipeline(
             ]
             if dry_run:
                 cmd.append("--dry-run")
+            if prerender_only:
+                cmd.append("--prerender-only")
             if brand_stills:
                 cmd.append("--brand-stills")
+            # Reuse pre-rendered video on Attempt 1; Attempt 2 renders fresh for true auto-recreate recovery.
+            if attempt == 1 and staged_mp4 is not None and not dry_run and not prerender_only:
+                cmd.extend(["--from-staged", str(staged_mp4.resolve())])
+            if release_at_utc and not dry_run and not prerender_only:
+                cmd.extend(["--release-at-utc", release_at_utc])
 
-        print(f"\n=== [ATTEMPT {attempt}/{max_attempts}] seed={seed} timeout={timeout_s:.0f}s dry_run={dry_run} ===",
+        mode_label = "prerender" if prerender_only else ("dry_run" if dry_run else "live")
+        print(f"\n=== [ATTEMPT {attempt}/{max_attempts}] seed={seed} timeout={timeout_s:.0f}s mode={mode_label} ===",
               flush=True)
         t0 = time.monotonic()
         proc: subprocess.Popen[Any] | None = None
@@ -437,6 +564,11 @@ def run_transactional_pipeline(
                 restore_state_snapshot(snap, state_dir=state_dir)
                 print(f"[DRY-RUN SUCCESS] {target_mp4} verified in {elapsed:.1f}s (state/ untouched)", flush=True)
                 return 0
+            if prerender_only:
+                _delete_local_media(target_mp4, preserve_dry_run=True)
+                restore_state_snapshot(snap, state_dir=state_dir)
+                print(f"[PRERENDER SUCCESS] {target_mp4} staged in {elapsed:.1f}s (state/ untouched)", flush=True)
+                return 0
             upload_meta = _read_upload_metadata(target_mp4)   # read before Step D deletes local files
             ok_commit = _commit_step_d(
                 target_mp4,
@@ -444,6 +576,9 @@ def run_transactional_pipeline(
                 state_dir=state_dir,
                 commit_git=commit_git,
                 today_utc=today_utc,
+                today_ist=today_ist,
+                prerender_tag=prerender_tag,
+                cleanup_prerender_fn=cleanup_prerender_fn,
             )
             if ok_commit:
                 print(f"[LIVE PUBLISH SUCCESS] Attempt {attempt} completed in {elapsed:.1f}s", flush=True)
@@ -476,12 +611,13 @@ def run_transactional_pipeline(
         if attempt < max_attempts:
             print(f"[AUTO-RECREATE] Waiting {retry_wait_s:.1f}s before launching Attempt {attempt + 1} with fresh seed...",
                   flush=True)
-            time.sleep(retry_wait_s)
+            sleep_fn(retry_wait_s)
 
     summary_msg = "\n".join(f"- {n}" for n in failure_notes)
     if not dry_run:
+        title_kind = "Daily Pre-Render" if prerender_only else "Daily Episode"
         alert_fn(
-            f"[ToonToonCastle Alert] Daily Episode Failed After {max_attempts} Attempts ({today_utc})",
+            f"[ToonToonCastle Alert] {title_kind} Failed After {max_attempts} Attempts ({today_ist})",
             f"All {max_attempts} transactional attempts timed out or failed (`state/*.json` rolled back cleanly; "
             f"zero duplicate videos left behind):\n\n{summary_msg}",
         )
@@ -491,6 +627,18 @@ def run_transactional_pipeline(
 def cli(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="ToonToonCastle v4.5 Transactional 10-Min Watchdog Runner")
     ap.add_argument("--dry-run", action="store_true", help="run Step A + gates only; keep preview MP4, leave state/ untouched")
+    ap.add_argument("--prerender-only", action="store_true",
+                    help="run Step A + gates + stamp prerender_meta without publishing or touching state/")
+    ap.add_argument("--from-staged", default=None,
+                    help="path to pre-rendered episode.mp4 (+ sibling .json); skips Step A if valid and matches state/")
+    ap.add_argument("--prerender-tag", default=None,
+                    help="optional GitHub pre-release tag (prerender-sS-rR) to delete after Step D succeeds")
+    ap.add_argument("--target-ist", default=None,
+                    help="optional HH:MM IST target publish time (e.g. 18:30); holds ready upload until target")
+    ap.add_argument("--enforce-window", action="store_true",
+                    help="skip exit 0 if outside [target - early_window_min, target + late_window_min] IST")
+    ap.add_argument("--early-window-min", type=int, default=schedule.DEFAULT_EARLY_WINDOW_MIN)
+    ap.add_argument("--late-window-min", type=int, default=schedule.DEFAULT_LATE_WINDOW_MIN)
     ap.add_argument("--force-run", action="store_true", help="bypass Same-Day Duplicate Guard")
     ap.add_argument("--brand-stills", action="store_true",
                     help="export verify_gameplay_brand.png (t=5.0s) and verify_winner_brand.png")
@@ -503,6 +651,7 @@ def cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--manifest", default=None, help=argparse.SUPPRESS)
     ap.add_argument("--no-audio", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--release-at-utc", default=None, help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
 
     if a.worker:
@@ -517,6 +666,9 @@ def cli(argv: list[str] | None = None) -> int:
                 privacy=a.privacy,
                 brand_stills=bool(a.brand_stills),
                 no_audio=bool(a.no_audio),
+                prerender_only=bool(a.prerender_only),
+                staged_mp4=(Path(a.from_staged).resolve() if a.from_staged else None),
+                release_at_utc=a.release_at_utc,
             )
         except Exception as exc:  # noqa: BLE001
             mf = Path(a.manifest).resolve()
@@ -527,6 +679,7 @@ def cli(argv: list[str] | None = None) -> int:
             return 1
 
     out_path = Path(a.out).resolve() if a.out else None
+    staged_path = Path(a.from_staged).resolve() if a.from_staged else None
     return run_transactional_pipeline(
         dry_run=bool(a.dry_run),
         force_run=bool(a.force_run),
@@ -536,6 +689,13 @@ def cli(argv: list[str] | None = None) -> int:
         timeout_s=float(a.timeout),
         out_mp4=out_path,
         seed_override=a.seed,
+        prerender_only=bool(a.prerender_only),
+        staged_mp4=staged_path,
+        prerender_tag=a.prerender_tag,
+        target_ist=a.target_ist,
+        enforce_window=bool(a.enforce_window),
+        early_window_min=int(a.early_window_min),
+        late_window_min=int(a.late_window_min),
     )
 
 

@@ -64,7 +64,7 @@ def build_metadata(recap, info: dict, awards: list) -> dict[str, Any]:
     if recap.champion:
         lines += ["", f"👑 Season {s} champion: {name(recap.champion)}"]
     lines += ["", "Every race is a real 2D physics simulation — nothing is scripted. Replays are re-simulated from "
-              "each race's original seed.", "New race every day at 8 PM IST in our Shorts. Comment your ball! 👇", "",
+              "each race's original seed.", "New race every day at 6:30 PM IST in our Shorts. Comment your ball! 👇", "",
               "#ToonToonCastle #marblerace #marblerun #satisfying"]
     return {"title": title, "description": "\n".join(lines)[:4800], "tags": TAGS, "category_id": "20"}
 
@@ -195,7 +195,9 @@ def race_formats(part_races) -> dict[int, str]:
 
 
 def run(mode: str, season: int | None, dry_run: bool, privacy: str, end_race: int | None, use_tts: bool,
-        stills: bool, max_frames: int | None, commit_git: bool, demo_races: int, log=print) -> int:
+        stills: bool, max_frames: int | None, commit_git: bool, demo_races: int, log=print,
+        target_ist: str | None = None) -> int:
+    from src.publish.schedule import next_youtube_publish_at
     from src.recap import data, timemachine
     from src.rendering import biomes
     from src.recap.comedy import Writer
@@ -230,6 +232,14 @@ def run(mode: str, season: int | None, dry_run: bool, privacy: str, end_race: in
         log(f"[RECAP] {key} already published: {recaps['recaps'][key].get('url')}")
         return 0
 
+    scheduled_utc: str | None = None
+    if target_ist and str(target_ist).strip() and not dry_run and privacy == "public":
+        scheduled_utc = next_youtube_publish_at(str(target_ist).strip())
+        if scheduled_utc:
+            log(f"[RECAP] target {target_ist} IST -> will schedule YouTube publishAt={scheduled_utc}")
+        else:
+            log(f"[RECAP] target {target_ist} IST is within immediate window -> will publish live immediately")
+
     if kind == "widescreen_finale":
         from src.rendering.widescreen_finale import render_widescreen_finale
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -261,13 +271,22 @@ def run(mode: str, season: int | None, dry_run: bool, privacy: str, end_race: in
             "20 balls enter across 3 elimination rounds — only ONE claims the Season Crown! 👑\n\n"
             "#ToonToonCastle #marblerace #marblerun #seasonfinale"
         )
-        vid = youtube.upload_short(out_mp4, wf_title, wf_desc, TAGS, privacy=privacy, category_id="20")
+        vid = youtube.upload_short(
+            out_mp4, wf_title, wf_desc, TAGS, privacy=privacy, category_id="20", publish_at=scheduled_utc,
+        )
         url = f"https://www.youtube.com/watch?v={vid}"
-        recaps.setdefault("recaps", {})[key] = {
+        if scheduled_utc:
+            log(f"[FINALE SCHEDULED] {url} (publishAt={scheduled_utc})")
+        else:
+            log(f"[FINALE PUBLISHED] {url}")
+        entry_wf: dict[str, Any] = {
             "video_id": vid, "url": url, "title": wf_title, "season": season, "kind": kind,
             "duration_s": info_wf["duration_s"],
             "posted_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         }
+        if scheduled_utc:
+            entry_wf["scheduled_publish_at"] = scheduled_utc
+        recaps.setdefault("recaps", {})[key] = entry_wf
         league.atomic_write_json(state_dir / "recaps.json", recaps)
         if commit_git:
             league.git_commit_state_safe(f"chore(finale): S{season} widescreen_finale published", ROOT)
@@ -373,9 +392,12 @@ def run(mode: str, season: int | None, dry_run: bool, privacy: str, end_race: in
     from src.publish import alerts, youtube
 
     vid = youtube.upload_short(out_mp4, meta["title"], meta["description"], meta["tags"], privacy=privacy,
-                               category_id=meta["category_id"])
+                               category_id=meta["category_id"], publish_at=scheduled_utc)
     url = f"https://www.youtube.com/watch?v={vid}"
-    log(f"[RECAP PUBLISHED] {url}")
+    if scheduled_utc:
+        log(f"[RECAP SCHEDULED] {url} (publishAt={scheduled_utc})")
+    else:
+        log(f"[RECAP PUBLISHED] {url}")
     for label_, fn in (("thumbnail", lambda: youtube.set_thumbnail(vid, thumb)),
                        ("first comment", lambda: youtube.post_comment(
                            vid, "Who's winning the next part? Drop your ball below 👇 (and roast the crash dummies)"))):
@@ -384,11 +406,14 @@ def run(mode: str, season: int | None, dry_run: bool, privacy: str, end_race: in
             log(f"[RECAP] {label_}: ok")
         except Exception as exc:  # noqa: BLE001 - extras never undo a published recap
             log(f"[RECAP WARN] {label_}: {alerts.redact(f'{type(exc).__name__}: {exc}')[:160]}")
-    recaps.setdefault("recaps", {})[key] = {
+    recap_entry: dict[str, Any] = {
         "video_id": vid, "url": url, "title": meta["title"], "season": season, "kind": kind,
         "start_race": recap.start_race, "end_race": recap.end_race, "duration_s": round(info["duration"], 2),
         "replayed": f"{replayed}/{len(clips)}", "posted_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
+    if scheduled_utc:
+        recap_entry["scheduled_publish_at"] = scheduled_utc
+    recaps.setdefault("recaps", {})[key] = recap_entry
     league.atomic_write_json(state_dir / "recaps.json", recaps)
     if commit_git:
         ok = league.git_commit_state_safe(f"chore(recap): S{season} {kind} published", ROOT)
@@ -412,6 +437,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--end-race", type=int, default=None, help="preview only: last race to include")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--privacy", choices=["public", "unlisted", "private"], default="public")
+    ap.add_argument("--target-ist", default=None,
+                    help="optional HH:MM IST target (e.g. 18:30); schedules YouTube publishAt if outside immediate window")
     ap.add_argument("--no-tts", action="store_true")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--max-frames", type=int, default=None, help="testing: stop after N frames")
@@ -419,7 +446,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--demo-races", type=int, default=10)
     a = ap.parse_args(argv)
     return run(a.mode, a.season, a.dry_run, a.privacy, a.end_race, not a.no_tts, a.stills, a.max_frames,
-               not a.no_git_push, a.demo_races)
+               not a.no_git_push, a.demo_races, target_ist=a.target_ist)
 
 
 if __name__ == "__main__":

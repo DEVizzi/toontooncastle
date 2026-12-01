@@ -1466,7 +1466,7 @@ class RecapVideo:
             nxt = for_season(r.season + 1)
             big, sub = f"SEASON {r.season + 1}", f"{nxt.name.upper()} • STARTS TOMORROW"
         else:
-            big, sub = "NEW RACE", "EVERY DAY • 8 PM IST"
+            big, sub = "NEW RACE", "EVERY DAY • 6:30 PM IST"
 
         def draw(fr: pygame.Surface, t: float, ctx: Ctx) -> None:
             if r.kind == "part3":
@@ -1496,7 +1496,7 @@ class RecapVideo:
 
         def draw(fr: pygame.Surface, t: float, ctx: Ctx) -> None:
             blit_c(fr, txt("THANKS FOR WATCHING!", 96, fill=GOLD, width=7), (W / 2, 100))
-            blit_c(fr, txt("NEW RACE EVERY DAY • 8 PM IST • @TOONTOONCASTLE", 40, fill=WHITE, width=4), (W / 2, 190))
+            blit_c(fr, txt("NEW RACE EVERY DAY • 6:30 PM IST • @TOONTOONCASTLE", 40, fill=WHITE, width=4), (W / 2, 190))
             for x0 in (120, 1140):         # YouTube end-screen video tiles (safe zones)
                 r_ = pygame.Rect(x0, 300, 660, 372)
                 pygame.draw.rect(fr, (255, 255, 255), r_, 4, border_radius=20)

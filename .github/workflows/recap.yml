@@ -2,10 +2,13 @@ name: The Tuno Report (Season Recap)
 
 # Long-form 16:9 ToonToonCastle recaps after every third of a season:
 #   Part 1 after Race 10 (Races 1-10) • Part 2 after Race 20 (Races 11-20) • Part 3 after Race 30 (playoffs + Grand Final)
-# Daily check ~2.5 h after the 14:17 UTC episode. Exits in seconds unless a part is due (stdlib-only check).
+# Scheduled runs render off-peak (when Gemini is quiet) and upload to YouTube with native `publishAt`
+# targeting exact 6:30 PM IST (13:00 UTC) so a recap NEVER goes public at 2 AM IST regardless of GHA cron lag.
+# Exits in < 1s unless a part is due (stdlib-only check).
 on:
   schedule:
-    - cron: "45 16 * * *"
+    - cron: "17 0 * * *"    # 00:17 UTC (5:47 AM IST) — off-peak render, YouTube publishAt=6:30 PM IST
+    - cron: "41 6 * * *"    # 06:41 UTC (12:11 PM IST) — backup check, instant exit if already published/scheduled
   workflow_dispatch:
     inputs:
       mode:
@@ -26,6 +29,10 @@ on:
         type: choice
         default: public
         options: [public, unlisted, private]
+      schedule_630pm_ist:
+        description: "Schedule YouTube publishAt for next 6:30 PM IST instead of publishing immediately (always true on scheduled runs)"
+        type: boolean
+        default: false
       backfill_args:
         description: "backfill only: '<season> <race> <seed> <code_sha>'"
         required: false
@@ -42,7 +49,7 @@ concurrency:
 jobs:
   recap:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     env:
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
@@ -50,6 +57,7 @@ jobs:
       SEASON: ${{ inputs.season || '' }}
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.dry_run == 'true') && 'true' || 'false' }}
       PRIVACY: ${{ inputs.privacy || 'public' }}
+      SCHEDULE_630PM: ${{ github.event_name == 'schedule' && 'true' || ((inputs.schedule_630pm_ist == true || inputs.schedule_630pm_ist == 'true') && 'true' || 'false') }}
       BACKFILL_ARGS: ${{ inputs.backfill_args || '' }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -57,6 +65,7 @@ jobs:
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
       YOUTUBE_EXPECTED_CHANNEL_ID: UCDFPguMeI582rA374rLa7ow   # @ToonToonCastle (public channel id)
       GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,12 +100,12 @@ jobs:
       - name: Backfill legacy replay record (verified; commits only when every check passes)
         if: steps.due.outputs.due == 'true' && env.MODE == 'backfill'
         run: |
-          set -- $BACKFILL_ARGS
-          [ "$#" -eq 4 ] || { echo "backfill_args must be '<season> <race> <seed> <code_sha>'"; exit 2; }
-          python -m src.recap.backfill --season "$1" --race "$2" --seed "$3" --code-sha "$4" --write
+          read -r -a bf_parts <<< "$BACKFILL_ARGS"
+          [ "${#bf_parts[@]}" -eq 4 ] || { echo "backfill_args must be '<season> <race> <seed> <code_sha>'"; exit 2; }
+          python -m src.recap.backfill --season "${bf_parts[0]}" --race "${bf_parts[1]}" --seed "${bf_parts[2]}" --code-sha "${bf_parts[3]}" --write
           if [ "$DRY_RUN" != "true" ]; then
             git add state/recap_backfill.json
-            git diff --cached --quiet || git commit -m "chore(recap): verified replay record S$1 R$2"
+            git diff --cached --quiet || git commit -m "chore(recap): verified replay record S${bf_parts[0]} R${bf_parts[1]}"
             git pull --rebase --autostash && git push
           else
             cat state/recap_backfill.json
@@ -104,10 +113,11 @@ jobs:
       - name: Render (and publish) The Tuno Report
         if: steps.due.outputs.due == 'true' && env.MODE != 'backfill'
         run: |
-          ARGS="--mode $MODE --privacy $PRIVACY --stills"
-          if [ -n "$SEASON" ]; then ARGS="$ARGS --season $SEASON"; fi
-          if [ "$DRY_RUN" = "true" ]; then ARGS="$ARGS --dry-run"; fi
-          python -m src.recap.run $ARGS
+          set -- --mode "$MODE" --privacy "$PRIVACY" --stills
+          if [ -n "$SEASON" ]; then set -- "$@" --season "$SEASON"; fi
+          if [ "$DRY_RUN" = "true" ]; then set -- "$@" --dry-run; fi
+          if [ "$SCHEDULE_630PM" = "true" ] && [ "$DRY_RUN" != "true" ]; then set -- "$@" --target-ist "18:30"; fi
+          python -m src.recap.run "$@"
       - name: Upload compact QA (contact sheet + summary JSON)
         if: always() && steps.due.outputs.due == 'true' && env.MODE != 'backfill'
         uses: actions/upload-artifact@v4

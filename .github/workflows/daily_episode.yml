@@ -1,12 +1,22 @@
 name: Daily Episode (ToonToonCastle)
 
-# v4.5 Strict 1x/Day Transactional Production Pipeline (`run_daily_episode.py`):
-# - Single daily cron `30 13 * * *` (13:30 UTC -> 7:00 PM IST).
-# - Same-Day Duplicate Guard (`episode_history.json` `utc_date` + `published: true`).
-# - Hard 10-minute (`600s`) per-attempt watchdog, full local/remote/state rollback, and 1 automatic recreation (`MAX_ATTEMPTS = 2`).
+# Strict 1x/Day Transactional Production Pipeline (`run_daily_episode.py`) targeting 6:30 PM IST (13:00 UTC):
+# - Reuses the off-peak pre-rendered bundle (`prerender-s<season>-r<race>` from `prerender_daily.yml`) when
+#   present and matching `state/season_state.json`, automatically falling back to a live render if missing/stale.
+# - 6 staggered off-beat crons span 21:47 UTC -> 12:37 UTC to absorb GitHub Actions public-repo cron delays
+#   (observed +7.5h to +14.5h) AND zero-lag normal days.
+# - Fast stdlib pre-check exits in ~3s if today's IST/UTC episode is already published OR if the runner woke
+#   outside the strict [14:15 IST, 19:30 IST] window (never dumps a video live at 2 AM IST!).
+# - Runners waking inside [14:15 IST, 18:30 IST] hold cleanly outside the worker watchdog, prepare the Instagram
+#   Reels container just before 6:30 PM IST, and fire YouTube Shorts + Instagram Reels right at 6:30 PM IST.
 on:
   schedule:
-    - cron: "30 13 * * *"
+    - cron: "47 21 * * *"   # 21:47 UTC (3:17 AM IST) -> absorbs +11h to +16h queue lag
+    - cron: "13 1 * * *"    # 01:13 UTC (6:43 AM IST) -> absorbs +7.5h to +12.5h queue lag
+    - cron: "19 5 * * *"    # 05:19 UTC (10:49 AM IST) -> absorbs +3.5h to +8.5h queue lag
+    - cron: "23 9 * * *"    # 09:23 UTC (2:53 PM IST) -> absorbs +0h to +4.5h lag
+    - cron: "11 11 * * *"   # 11:11 UTC (4:41 PM IST) -> backup (+0h to +2.5h lag)
+    - cron: "37 12 * * *"   # 12:37 UTC (6:07 PM IST) -> tight backup (+0h to +1h lag)
   workflow_dispatch:
     inputs:
       dry_run:
@@ -22,6 +32,10 @@ on:
         type: choice
         default: public
         options: [public, unlisted, private]
+      wait_for_630pm_ist:
+        description: "Hold publish strictly inside [14:15, 19:30] IST for 6:30 PM IST (always true on scheduled runs)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,12 +48,14 @@ concurrency:
 jobs:
   episode:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 315
     env:
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
+      TARGET_IST: "18:30"
       DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.dry_run == true || inputs.dry_run == 'true') && 'true' || 'false' }}
       FORCE_RUN: ${{ github.event_name == 'workflow_dispatch' && (inputs.force_run == true || inputs.force_run == 'true') && 'true' || 'false' }}
+      WAIT_FOR_TARGET: ${{ github.event_name == 'schedule' && 'true' || ((inputs.wait_for_630pm_ist == true || inputs.wait_for_630pm_ist == 'true') && 'true' || 'false') }}
       PRIVACY: ${{ inputs.privacy || 'public' }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -49,15 +65,59 @@ jobs:
       IG_USER_ID: ${{ secrets.IG_USER_ID }}
       IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
       GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: "1"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Fast pre-check (duplicate guard + strict 6:30 PM IST window, < 3s)
+        id: gate
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "should_run=true" | tee -a "$GITHUB_OUTPUT"
+            echo "reason=dry_run" | tee -a "$GITHUB_OUTPUT"
+            echo "window_status=now" | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          set -- --check-daily --target-ist "$TARGET_IST"
+          if [ "$WAIT_FOR_TARGET" != "true" ]; then set -- "$@" --bypass-window; fi
+          if [ "$FORCE_RUN" = "true" ]; then set -- "$@" --force-run; fi
+          python3 -m src.publish.schedule "$@"
+      - name: Skip notice
+        if: steps.gate.outputs.should_run != 'true'
+        env:
+          GATE_REASON: ${{ steps.gate.outputs.reason }}
+          GATE_NOW_IST: ${{ steps.gate.outputs.now_ist }}
+          GATE_TARGET_IST: ${{ steps.gate.outputs.target_ist }}
+        run: |
+          echo "Skipping daily publish: reason=${GATE_REASON} now_ist=${GATE_NOW_IST} target_ist=${GATE_TARGET_IST}"
+      - name: Hold until 6:30 PM IST prep window (outside worker watchdog)
+        id: hold
+        if: steps.gate.outputs.should_run == 'true' && env.DRY_RUN != 'true' && env.WAIT_FOR_TARGET == 'true' && steps.gate.outputs.window_status == 'wait'
+        run: |
+          HAS_PRE="$(python3 -m src.publish.prerender check | awk -F= '/^exists=/{print $2}')"
+          if [ "$HAS_PRE" = "true" ]; then
+            LEAD_S=360   # 6m early (6:24 PM IST): pre-rendered MP4 ready, only setup + IG poll needed
+          else
+            LEAD_S=720   # 12m early (6:18 PM IST): extra buffer for fallback live render + setup
+          fi
+          echo "Pre-rendered bundle exists=${HAS_PRE}; waking ${LEAD_S}s before ${TARGET_IST} IST."
+          python3 -m src.publish.schedule --wait-for-daily --target-ist "$TARGET_IST" --lead-seconds "$LEAD_S"
+      - name: Refresh main and re-check duplicate guard after hold
+        id: recheck
+        if: steps.gate.outputs.should_run == 'true' && env.DRY_RUN != 'true'
+        run: |
+          git pull --ff-only origin main || true
+          set -- --check-daily --target-ist "$TARGET_IST" --bypass-window
+          if [ "$FORCE_RUN" = "true" ]; then set -- "$@" --force-run; fi
+          python3 -m src.publish.schedule "$@"
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
         with:
           python-version: "3.11"
           cache: pip
       - name: Install ffmpeg (IPv4 fast path + retries)
+        if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
         timeout-minutes: 4
         run: |
           if which ffmpeg && which ffprobe; then ffmpeg -version | head -1; exit 0; fi
@@ -67,20 +127,41 @@ jobs:
             echo "apt attempt $i failed; retrying in 5s"; sleep 5
           done
           ffmpeg -version | head -1 && ffprobe -version | head -1
-      - run: pip install -r requirements.txt
+      - if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
+        run: pip install -r requirements.txt
       - name: Configure git identity
+        if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
         run: |
           git config user.name "toontooncastle-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - name: Run Transactional Daily Episode (600s Watchdog + Rollback + Auto-Recreate)
+      - name: Download pre-rendered episode if staged (fallback to live render on miss)
+        id: staged
+        if: steps.gate.outputs.should_run == 'true' && env.DRY_RUN != 'true' && steps.recheck.outputs.should_run == 'true'
+        run: |
+          python -m src.publish.prerender download --dest-dir output/staged
+      - name: Run Transactional Daily Episode (Watchdog + Rollback + Exact 6:30 PM IST Gate)
+        if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
+        env:
+          HAS_STAGED: ${{ steps.staged.outputs.has_staged || 'false' }}
+          STAGED_MP4: ${{ steps.staged.outputs.staged_mp4 || '' }}
+          PRERENDER_TAG: ${{ steps.staged.outputs.prerender_tag || '' }}
         run: |
           if [ "$DRY_RUN" = "true" ]; then
             python run_daily_episode.py --dry-run --brand-stills --out output/dry_run_s1_e1.mp4
-          elif [ "$FORCE_RUN" = "true" ]; then
-            python run_daily_episode.py --force-run --privacy "$PRIVACY"
-          else
-            python run_daily_episode.py --privacy "$PRIVACY"
+            exit 0
           fi
+          set -- --privacy "$PRIVACY"
+          if [ "$FORCE_RUN" = "true" ]; then set -- "$@" --force-run; fi
+          if [ "$HAS_STAGED" = "true" ] && [ -n "$STAGED_MP4" ]; then
+            set -- "$@" --from-staged "$STAGED_MP4"
+          fi
+          if [ -n "$PRERENDER_TAG" ]; then
+            set -- "$@" --prerender-tag "$PRERENDER_TAG"
+          fi
+          if [ "$WAIT_FOR_TARGET" = "true" ]; then
+            set -- "$@" --target-ist "$TARGET_IST" --enforce-window --timeout 900
+          fi
+          python run_daily_episode.py "$@"
       - name: Upload dry-run brand verification stills & preview (dry_run only; auto-expires in 2 days)
         if: env.DRY_RUN == 'true'
         uses: actions/upload-artifact@v4

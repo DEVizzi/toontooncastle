@@ -65,9 +65,13 @@ class TestV44LaunchLock(unittest.TestCase):
 
     def test_workflows_schedule_and_concurrency(self) -> None:
         daily = (ROOT / ".github" / "workflows" / "daily_episode.yml").read_text()
-        self.assertIn('cron: "17 14 * * *"', daily)
+        self.assertIn('TARGET_IST: "18:30"', daily)
+        self.assertIn('cron: "37 12 * * *"', daily)
         self.assertIn("group: toontooncastle-daily", daily)
         self.assertIn("cancel-in-progress: false", daily)
+        prerender_wf = (ROOT / ".github" / "workflows" / "prerender_daily.yml").read_text()
+        self.assertIn("group: toontooncastle-prerender", prerender_wf)
+        self.assertIn("cancel-in-progress: false", prerender_wf)
         ig_wf = (ROOT / ".github" / "workflows" / "ig-token-refresh.yml").read_text()
         self.assertIn('cron: "0 10 1,15 * *"', ig_wf)
 

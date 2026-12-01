@@ -17,6 +17,7 @@ from typing import Any, Sequence
 
 from src.publish.alerts import redact
 from src.publish.oauth import OAuthError, access_token, assert_expected_channel
+from src.publish.schedule import validate_rfc3339
 
 UPLOAD_URL = "https://www.googleapis.com/upload/youtube/v3/videos"
 VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
@@ -74,10 +75,19 @@ def _api_reason(resp: Any) -> str:
 
 
 def upload_short(mp4: Path, title: str, description: str, tags: list[str], privacy: str = "public",
-                 category_id: str | None = None) -> str:
-    """Uploads `mp4` (`selfDeclaredMadeForKids: false`) and returns the new YouTube `video_id`."""
+                 category_id: str | None = None, publish_at: str | None = None) -> str:
+    """Uploads `mp4` (`selfDeclaredMadeForKids: false`) and returns the new YouTube `video_id`.
+
+    When `publish_at` (RFC3339 timestamp, e.g. `2026-12-02T13:00:00Z`) is provided, YouTube Data API v3
+    requires `status.privacyStatus = "private"` and automatically flips the video public at `publish_at`.
+    """
     if privacy not in PRIVACY:
         raise ValueError("invalid privacy status")
+    sched_at: str | None = None
+    if publish_at is not None and str(publish_at).strip():
+        if privacy == "unlisted":
+            raise ValueError("publish_at cannot be combined with privacy='unlisted'")
+        sched_at = validate_rfc3339(publish_at)
     size = mp4.stat().st_size
     if not (0 < size <= MAX_BYTES):
         raise RuntimeError("video size out of bounds")
@@ -85,6 +95,12 @@ def upload_short(mp4: Path, title: str, description: str, tags: list[str], priva
     token, _, _ = access_token()
     if (os.environ.get("YOUTUBE_EXPECTED_CHANNEL_ID") or "").strip():
         assert_expected_channel(token)   # fail closed: never upload to the wrong brand channel
+    status_body: dict[str, Any] = {
+        "privacyStatus": "private" if sched_at else privacy,
+        "selfDeclaredMadeForKids": False,
+    }
+    if sched_at:
+        status_body["publishAt"] = sched_at
     meta = {
         "snippet": {
             "title": _clip(title, 100),
@@ -92,7 +108,7 @@ def upload_short(mp4: Path, title: str, description: str, tags: list[str], priva
             "tags": _clean_tags(tags),
             "categoryId": _category(category_id),
         },
-        "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": False},
+        "status": status_body,
     }
     init = req.post(
         UPLOAD_URL,
@@ -106,7 +122,7 @@ def upload_short(mp4: Path, title: str, description: str, tags: list[str], priva
         },
     )
     if init.status_code != 200 or not init.headers.get("Location", "").startswith("https://"):
-        raise RuntimeError(f"upload session init failed: HTTP {init.status_code}")
+        raise RuntimeError(f"upload session init failed: HTTP {init.status_code} ({_api_reason(init)})")
     with mp4.open("rb") as fh:
         put = req.put(
             init.headers["Location"],

@@ -24,7 +24,7 @@ IG_HEADLINE_MAX = 125
 TAGS_MAX = 15
 TAG_CHARS_BUDGET = 450
 DEFAULT_CATEGORY_ID = "20"     # Gaming (matches config/settings.yaml `youtube_category_id`)
-SCHEDULE_LINE = "new race every day at 8 PM IST"
+SCHEDULE_LINE = "new race every day at 6:30 PM IST"
 
 YT_HASHTAGS = ("#marblerace", "#marblerun", "#satisfying", "#ToonToonCastle")
 IG_HASHTAGS = ("#marblerace", "#marblerun", "#satisfyingvideos", "#ballrace", "#toontooncastle")
