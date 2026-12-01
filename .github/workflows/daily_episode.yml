@@ -97,9 +97,9 @@ jobs:
         run: |
           HAS_PRE="$(python3 -m src.publish.prerender check | awk -F= '/^exists=/{print $2}')"
           if [ "$HAS_PRE" = "true" ]; then
-            LEAD_S=360   # 6m early (6:24 PM IST): pre-rendered MP4 ready, only setup + IG poll needed
+            LEAD_S=540   # 9m early (6:21 PM IST): pre-rendered MP4 ready; allows ~3-5m ffmpeg apt install + IG poll
           else
-            LEAD_S=720   # 12m early (6:18 PM IST): extra buffer for fallback live render + setup
+            LEAD_S=840   # 14m early (6:16 PM IST): extra buffer for ffmpeg apt install + fallback live render
           fi
           echo "Pre-rendered bundle exists=${HAS_PRE}; waking ${LEAD_S}s before ${TARGET_IST} IST."
           python3 -m src.publish.schedule --wait-for-daily --target-ist "$TARGET_IST" --lead-seconds "$LEAD_S"
@@ -118,7 +118,7 @@ jobs:
           cache: pip
       - name: Install ffmpeg (IPv4 fast path + retries)
         if: steps.gate.outputs.should_run == 'true' && (env.DRY_RUN == 'true' || steps.recheck.outputs.should_run == 'true')
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           if which ffmpeg && which ffprobe; then ffmpeg -version | head -1; exit 0; fi
           APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"

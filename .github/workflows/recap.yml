@@ -81,7 +81,7 @@ jobs:
           cache: pip
       - name: Install ffmpeg (IPv4 fast path + retries)
         if: steps.due.outputs.due == 'true'
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           if which ffmpeg && which ffprobe; then ffmpeg -version | head -1; exit 0; fi
           APT_OPTS="-o Acquire::ForceIPv4=true -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15"
