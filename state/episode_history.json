@@ -2644,6 +2644,300 @@
       "published": true,
       "youtube_id": "ADV9Y76DBxQ",
       "instagram_id": "18006320882798320"
+    },
+    {
+      "day": 11,
+      "mode": "SIDE_VIEW",
+      "arena": "pit_platforms",
+      "goal": "reach_finish",
+      "hazards": [
+        "falling_floor_tiles",
+        "rolling_boulders",
+        "slippery_ice"
+      ],
+      "twist": "low_gravity",
+      "theme": "royal_classic",
+      "fingerprint": "4c5442ff6c36ff064c2be124520b7bcc260973bd9f02664f68e93db4e11926b6",
+      "season": 1,
+      "race": 11,
+      "stage": "league",
+      "winner": "floater",
+      "line_ids": [
+        "winner_lead_other:0",
+        "outro:2",
+        "overtime:1",
+        "kill.bonk:1",
+        "twist:1",
+        "final3:0",
+        "roast.juggernaut:1",
+        "trait:1",
+        "filler_hero:2"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "888e1f83386e56a2d50a17231784a95e4b968e00",
+        "seed": 45929,
+        "sim_seed": 45929006,
+        "recipe": {
+          "seed": 45929,
+          "mode": "SIDE_VIEW",
+          "arena": "pit_platforms",
+          "goal": "reach_finish",
+          "hazards": [
+            "falling_floor_tiles",
+            "rolling_boulders",
+            "slippery_ice"
+          ],
+          "twist": "low_gravity",
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 1334413935,
+            "single_winner": true,
+            "islands": 27,
+            "twist_at": 7.2
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "floater"
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch"
+        ],
+        "extras": [
+          {
+            "number": 1,
+            "colour": "#D5D9DE",
+            "radius": 20,
+            "mass": 0.95,
+            "max_speed": 243.4186393060448,
+            "friction": 0.45,
+            "elasticity": 0.6,
+            "behaviour": [
+              0.23052808542081282,
+              0.1172559841782911,
+              0.10269760238877113,
+              0.025498982474619236
+            ],
+            "cult": false,
+            "golden": false
+          },
+          {
+            "number": 2,
+            "colour": "#D5D9DE",
+            "radius": 20,
+            "mass": 0.95,
+            "max_speed": 239.01302080999778,
+            "friction": 0.45,
+            "elasticity": 0.6,
+            "behaviour": [
+              0.10483589319815682,
+              0.17214696894880732,
+              0.2773344105363599,
+              0.2891049333066997
+            ],
+            "cult": false,
+            "golden": false
+          },
+          {
+            "number": 3,
+            "colour": "#D5D9DE",
+            "radius": 20,
+            "mass": 0.95,
+            "max_speed": 234.47858534517786,
+            "friction": 0.45,
+            "elasticity": 0.6,
+            "behaviour": [
+              0.2897353487581602,
+              0.022487654063945404,
+              0.24959658215250535,
+              0.13643773288915975
+            ],
+            "cult": false,
+            "golden": false
+          },
+          {
+            "number": 4,
+            "colour": "#D5D9DE",
+            "radius": 20,
+            "mass": 0.95,
+            "max_speed": 200.70815843034117,
+            "friction": 0.45,
+            "elasticity": 0.6,
+            "behaviour": [
+              0.2752867795987054,
+              0.1990585306310085,
+              0.3289588337180397,
+              0.2955439248020257
+            ],
+            "cult": false,
+            "golden": false
+          }
+        ],
+        "ranking": [
+          "floater",
+          "boing",
+          "extra3",
+          "bonk",
+          "sly",
+          "magneto",
+          "extra1",
+          "extra4",
+          "juggernaut",
+          "grumble",
+          "glitch",
+          "dash",
+          "pip",
+          "extra2"
+        ],
+        "winner": "floater",
+        "resolved_at": 18.0,
+        "elims": [
+          {
+            "t": 3.433,
+            "actors": [
+              "extra2",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": false,
+            "by_hero": true
+          },
+          {
+            "t": 3.467,
+            "actors": [
+              "pip",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 3.667,
+            "actors": [
+              "dash",
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 4.0,
+            "actors": [
+              "glitch",
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 4.167,
+            "actors": [
+              "grumble",
+              "glitch"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 4.7,
+            "actors": [
+              "juggernaut",
+              "extra1"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 4.933,
+            "actors": [
+              "extra4",
+              "extra1"
+            ],
+            "cause": "fell",
+            "hero": false,
+            "by_hero": false
+          },
+          {
+            "t": 4.967,
+            "actors": [
+              "extra1",
+              "extra4"
+            ],
+            "cause": "fell",
+            "hero": false,
+            "by_hero": false
+          },
+          {
+            "t": 5.233,
+            "actors": [
+              "magneto",
+              "extra1"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 14.633,
+            "actors": [
+              "sly"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 16.833,
+            "actors": [
+              "bonk"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 17.6,
+            "actors": [
+              "extra3"
+            ],
+            "cause": "left_behind",
+            "hero": false,
+            "by_hero": false
+          },
+          {
+            "t": 18.0,
+            "actors": [
+              "boing"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          }
+        ]
+      },
+      "utc_date": "2026-12-03",
+      "ist_date": "2026-12-03",
+      "published_utc": "2026-12-03T13:00:07Z",
+      "published": true,
+      "youtube_id": "iuf9YGuqNR8",
+      "instagram_id": "17938436169408946"
     }
   ]
 }
