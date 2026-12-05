@@ -1,79 +1,79 @@
 {
   "season_number": 1,
-  "race_number": 13,
-  "total_day": 13,
+  "race_number": 14,
+  "total_day": 14,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
-      "points": 52,
+      "points": 57,
       "wins": 2,
-      "kos": 12,
-      "races": 12,
-      "rank_sum": 44
+      "kos": 14,
+      "races": 13,
+      "rank_sum": 47
     },
     "pip": {
       "points": 18,
       "wins": 1,
       "kos": 6,
-      "races": 12,
-      "rank_sum": 80
+      "races": 13,
+      "rank_sum": 86
     },
     "boing": {
       "points": 10,
       "wins": 0,
-      "kos": 4,
-      "races": 12,
-      "rank_sum": 79
+      "kos": 5,
+      "races": 13,
+      "rank_sum": 83
     },
     "sly": {
       "points": 11,
       "wins": 0,
-      "kos": 6,
-      "races": 12,
-      "rank_sum": 66
+      "kos": 7,
+      "races": 13,
+      "rank_sum": 74
     },
     "grumble": {
-      "points": 15,
+      "points": 20,
       "wins": 0,
-      "kos": 12,
-      "races": 12,
-      "rank_sum": 75
+      "kos": 13,
+      "races": 13,
+      "rank_sum": 77
     },
     "dash": {
       "points": 22,
       "wins": 2,
       "kos": 5,
-      "races": 12,
-      "rank_sum": 76
+      "races": 13,
+      "rank_sum": 86
     },
     "magneto": {
-      "points": 35,
-      "wins": 2,
+      "points": 45,
+      "wins": 3,
       "kos": 10,
-      "races": 12,
-      "rank_sum": 47
+      "races": 13,
+      "rank_sum": 48
     },
     "floater": {
       "points": 16,
       "wins": 1,
-      "kos": 5,
-      "races": 12,
-      "rank_sum": 65
+      "kos": 7,
+      "races": 13,
+      "rank_sum": 74
     },
     "juggernaut": {
       "points": 48,
       "wins": 3,
-      "kos": 18,
-      "races": 12,
-      "rank_sum": 54
+      "kos": 19,
+      "races": 13,
+      "rank_sum": 61
     },
     "glitch": {
       "points": 13,
       "wins": 1,
       "kos": 2,
-      "races": 12,
-      "rank_sum": 74
+      "races": 13,
+      "rank_sum": 79
     }
   },
   "playoff": {
