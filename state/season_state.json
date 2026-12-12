@@ -1,79 +1,79 @@
 {
   "season_number": 1,
-  "race_number": 19,
-  "total_day": 19,
+  "race_number": 20,
+  "total_day": 20,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
       "points": 67,
       "wins": 3,
-      "kos": 18,
-      "races": 18,
-      "rank_sum": 74
+      "kos": 19,
+      "races": 19,
+      "rank_sum": 80
     },
     "pip": {
       "points": 36,
       "wins": 2,
-      "kos": 9,
-      "races": 18,
-      "rank_sum": 109
+      "kos": 11,
+      "races": 19,
+      "rank_sum": 114
     },
     "boing": {
       "points": 26,
       "wins": 1,
       "kos": 5,
-      "races": 18,
-      "rank_sum": 105
+      "races": 19,
+      "rank_sum": 113
     },
     "sly": {
       "points": 20,
       "wins": 0,
       "kos": 11,
-      "races": 18,
-      "rank_sum": 102
+      "races": 19,
+      "rank_sum": 109
     },
     "grumble": {
-      "points": 27,
+      "points": 32,
       "wins": 0,
       "kos": 16,
-      "races": 18,
-      "rank_sum": 110
+      "races": 19,
+      "rank_sum": 112
     },
     "dash": {
       "points": 22,
       "wins": 2,
       "kos": 6,
-      "races": 18,
-      "rank_sum": 129
+      "races": 19,
+      "rank_sum": 138
     },
     "magneto": {
-      "points": 55,
-      "wins": 4,
-      "kos": 13,
-      "races": 18,
-      "rank_sum": 80
+      "points": 65,
+      "wins": 5,
+      "kos": 15,
+      "races": 19,
+      "rank_sum": 81
     },
     "floater": {
       "points": 36,
       "wins": 2,
       "kos": 8,
-      "races": 18,
-      "rank_sum": 88
+      "races": 19,
+      "rank_sum": 98
     },
     "juggernaut": {
-      "points": 55,
+      "points": 60,
       "wins": 3,
-      "kos": 24,
-      "races": 18,
-      "rank_sum": 85
+      "kos": 29,
+      "races": 19,
+      "rank_sum": 88
     },
     "glitch": {
       "points": 16,
       "wins": 1,
-      "kos": 3,
-      "races": 18,
-      "rank_sum": 108
+      "kos": 4,
+      "races": 19,
+      "rank_sum": 112
     }
   },
   "playoff": {
