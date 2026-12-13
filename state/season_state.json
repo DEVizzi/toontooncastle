@@ -1,79 +1,79 @@
 {
   "season_number": 1,
-  "race_number": 20,
-  "total_day": 20,
+  "race_number": 21,
+  "total_day": 21,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
-      "points": 67,
+      "points": 69,
       "wins": 3,
-      "kos": 19,
-      "races": 19,
-      "rank_sum": 80
+      "kos": 22,
+      "races": 20,
+      "rank_sum": 88
     },
     "pip": {
       "points": 36,
       "wins": 2,
-      "kos": 11,
-      "races": 19,
-      "rank_sum": 114
+      "kos": 12,
+      "races": 20,
+      "rank_sum": 121
     },
     "boing": {
-      "points": 26,
-      "wins": 1,
-      "kos": 5,
-      "races": 19,
-      "rank_sum": 113
+      "points": 36,
+      "wins": 2,
+      "kos": 7,
+      "races": 20,
+      "rank_sum": 114
     },
     "sly": {
       "points": 20,
       "wins": 0,
-      "kos": 11,
-      "races": 19,
-      "rank_sum": 109
+      "kos": 12,
+      "races": 20,
+      "rank_sum": 114
     },
     "grumble": {
       "points": 32,
       "wins": 0,
       "kos": 16,
-      "races": 19,
-      "rank_sum": 112
+      "races": 20,
+      "rank_sum": 121
     },
     "dash": {
-      "points": 22,
+      "points": 25,
       "wins": 2,
       "kos": 6,
-      "races": 19,
-      "rank_sum": 138
+      "races": 20,
+      "rank_sum": 141
     },
     "magneto": {
-      "points": 65,
+      "points": 70,
       "wins": 5,
-      "kos": 15,
-      "races": 19,
-      "rank_sum": 81
+      "kos": 16,
+      "races": 20,
+      "rank_sum": 83
     },
     "floater": {
       "points": 36,
       "wins": 2,
       "kos": 8,
-      "races": 19,
-      "rank_sum": 98
+      "races": 20,
+      "rank_sum": 102
     },
     "juggernaut": {
       "points": 60,
       "wins": 3,
       "kos": 29,
-      "races": 19,
-      "rank_sum": 88
+      "races": 20,
+      "rank_sum": 98
     },
     "glitch": {
       "points": 16,
       "wins": 1,
-      "kos": 4,
-      "races": 19,
-      "rank_sum": 112
+      "kos": 5,
+      "races": 20,
+      "rank_sum": 118
     }
   },
   "playoff": {
