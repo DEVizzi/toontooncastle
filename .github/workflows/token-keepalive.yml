@@ -1,4 +1,4 @@
-name: YouTube OAuth Keep-Alive
+name: Token Health
 
 # Exercises YOUTUBE_REFRESH_TOKEN twice a day so it never ages out from inactivity, and opens a GitHub Issue
 # immediately if Google revokes it — days before a daily upload would fail.
