@@ -11,6 +11,18 @@
       "duration_s": 496.36,
       "replayed": "10/10",
       "posted_utc": "2026-12-01T16:03:54+00:00"
+    },
+    "s1_part2": {
+      "video_id": "EIoo9zHiBhU",
+      "url": "https://www.youtube.com/watch?v=EIoo9zHiBhU",
+      "title": "Season 1 Recap Part 2: Races 11-20 \ud83d\udca5 The Tuno Report | ToonToonCastle",
+      "season": 1,
+      "kind": "part2",
+      "start_race": 11,
+      "end_race": 20,
+      "duration_s": 513.47,
+      "replayed": "10/10",
+      "posted_utc": "2026-12-13T13:43:03+00:00"
     }
   }
 }
