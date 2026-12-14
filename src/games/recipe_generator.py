@@ -311,8 +311,8 @@ def generate(history: list[dict], day: int, seed: int, weights: dict | None = No
     fresh_arenas: set[str] | None = None
     rot_modes: list[str] = []
     if day >= v6_from_day() and arena is None:
-        recent_fams = {scenario_family(h["arena"]) for h in (history or [])[-3:]}
-        start_i = (len(history or []) + max(0, int(day))) % len(SCENARIO_ORDER)
+        recent_fams = {scenario_family(h["arena"]) for h in (history or [])[-4:]}
+        start_i = len(history or []) % len(SCENARIO_ORDER)
         ordered = SCENARIO_ORDER[start_i:] + SCENARIO_ORDER[:start_i]
         for fam in ordered:
             if fam in recent_fams:
