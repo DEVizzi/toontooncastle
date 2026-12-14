@@ -1650,7 +1650,7 @@ class Renderer:
                     n_seg = len(pts) - 1
                     for j in range(n_seg - 1, -1, -1):
                         frac = 1.0 - (j / max(1, n_seg))
-                        al = int(105 * spd_k * (frac ** 1.35))
+                        al = int(125 * spd_k * (frac ** 1.30))
                         if al < 8:
                             continue
                         rw = max(2, int(br * (0.22 + 0.62 * frac)))
@@ -1744,7 +1744,7 @@ class Renderer:
             hero = HERO_BY_KEY.get(k)
             extra = self.extras.get(k)
             ex = EXPRESSIONS[int(expr[i])]
-            if alive and hero is not None and abs(w) > 9.0 and ex not in ("eliminated", "celebrating"):
+            if alive and hero is not None and abs(w) > 16.0 and ex not in ("eliminated", "celebrating"):
                 ex = "dizzy"
             scale, alpha = 1.0, 255
             if falling:

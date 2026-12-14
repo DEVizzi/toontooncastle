@@ -981,13 +981,13 @@ def draw_ball(frame: pygame.Surface, hero: Hero | None, extra: Extra | None, pos
     vx, vy = vel
     sp = math.hypot(vx, vy)
     if key == "dash":
-        along, across = 1.0 + 0.05 * squash, 1.0 - 0.04 * squash
+        along, across = 1.0 + 0.04 * squash, 1.0 - 0.03 * squash
     elif key == "boing":
-        along = 1.0 + 0.48 * squash if squash > 0 else 1.0 + 0.24 * min(1.0, max(0.0, (sp - 220) / 480))
-        across = 1.0 - 0.36 * squash if squash > 0 else 1.0 - 0.18 * min(1.0, max(0.0, (sp - 220) / 480))
+        along = 1.0 + 0.30 * squash if squash > 0 else 1.0 + 0.18 * min(1.0, max(0.0, (sp - 240) / 480))
+        across = 1.0 - 0.22 * squash if squash > 0 else 1.0 - 0.14 * min(1.0, max(0.0, (sp - 240) / 480))
     else:
-        along = 1.0 + 0.30 * squash if squash > 0 else 1.0 + 0.12 * min(1.0, max(0.0, (sp - 300) / 600))
-        across = 1.0 - 0.28 * squash if squash > 0 else 1.0 - 0.10 * min(1.0, max(0.0, (sp - 300) / 600))
+        along = 1.0 + 0.20 * squash if squash > 0 else 1.0 + 0.11 * min(1.0, max(0.0, (sp - 300) / 600))
+        across = 1.0 - 0.16 * squash if squash > 0 else 1.0 - 0.09 * min(1.0, max(0.0, (sp - 300) / 600))
 
     if abs(along - 1.0) > 0.02 and key != "dash":
         sx_f = across if squash > 0 else along
