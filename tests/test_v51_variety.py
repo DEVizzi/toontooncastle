@@ -100,7 +100,7 @@ class TestRoster(unittest.TestCase):
         st2 = league.fresh_season_state(2, roster=s2)
         heroes, extras, _ = league.select_cast_for_race(st2, random.Random(1))
         self.assertEqual(len(heroes), 12)
-        self.assertEqual(len(heroes) + len(extras), 14)
+        self.assertEqual(len(extras), 0)
 
     def test_grumble_always_grumpy(self) -> None:
         from src.characters.personality import expression_for

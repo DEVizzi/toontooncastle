@@ -242,9 +242,7 @@ class TestV45TransactionalLock(unittest.TestCase):
         self.assertTrue(daily_path.is_file())
         parsed = yaml.safe_load(daily_path.read_text(encoding="utf-8"))
         triggers = parsed.get("on") or parsed.get(True)
-        schedules = triggers.get("schedule", [])
-        self.assertGreaterEqual(len(schedules), 4, "Staggered lag-tolerant crons required")
-        self.assertIn({"cron": "37 12 * * *"}, schedules)
+        self.assertIn("workflow_dispatch", triggers, "workflow_dispatch required for Cloudflare Worker / manual runs")
         self.assertEqual(parsed["concurrency"], {"group": "toontooncastle-daily", "cancel-in-progress": False})
         timeout_m = parsed["jobs"]["episode"]["timeout-minutes"]
         self.assertTrue(25 <= timeout_m <= 360, f"Unexpected timeout-minutes: {timeout_m}")

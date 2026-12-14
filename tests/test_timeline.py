@@ -21,7 +21,7 @@ def test_total_duration_range():
             total = ff + t.cold_open_s + gameplay + t.tail_s()
             assert v["duration_min_s"] <= total <= v["duration_max_s"]
     for gameplay in (t.gameplay_target_min_s, t.gameplay_target_max_s):
-        assert 22.0 <= t.cold_open_s + gameplay + t.tail_s() <= 32.0
+        assert 15.0 <= t.cold_open_s + gameplay + t.tail_s() <= 32.0
 
 
 def test_two_stage_fits():

@@ -292,7 +292,7 @@ def generate(history: list[dict], day: int, seed: int, weights: dict | None = No
             params={
                 "aspect": "16:9",
                 "resolution": [1920, 1080],
-                "participant_count": 20,
+                "participant_count": 10,
                 "rounds": [r.to_dict() for r in rounds],
             },
             two_stage=False,

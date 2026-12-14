@@ -14,7 +14,7 @@ video:
   fps: 30
   crf: 20
   preset: "veryfast"
-  duration_min_s: 20
+  duration_min_s: 14
   duration_max_s: 50
 
 # §4 master episode timeline (single source of truth; read through src/config.TIMELINE)
