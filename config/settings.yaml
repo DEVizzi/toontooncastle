@@ -148,6 +148,7 @@ scheduled_arenas:
   21: zombie_outbreak      # Today (Dec 14): Zombie Infection
   22: rotating_cage        # Tomorrow (Dec 15): Escape the Rotating Cage
   23: king_of_the_ring     # Day +2 (Dec 16): King of the Ring (1v1 Ladder)
+  24: crown_colosseum      # Day +3 (Dec 17): Hold the Crown
 
 scorer:
   seeds_per_batch: 8
