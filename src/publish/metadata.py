@@ -115,7 +115,7 @@ TITLE_TEMPLATES: dict[str, tuple[str, ...]] = {
     ),
     "king_of_the_ring": (
         "1v1 Marble Gauntlet! 🥊 Winner Stays On",
-        "9 Bouts, 1 Champion 👑 King of the Ring",
+        "9 Marble Bouts, 1 Crown 👑 King of the Ring",
     ),
     "zombie_infection": (
         "Zombie Infection Marble Race 🧟 Who Survives?",
