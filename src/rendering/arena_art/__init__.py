@@ -47,7 +47,7 @@ def over(key: str):
     return deco
 
 
-for _m in ("side_a", "side_b", "fixed", "top_a", "top_b"):
+for _m in ("side_a", "side_b", "fixed", "top_a", "top_b", "v7_modes"):
     try:
         importlib.import_module(f"{__name__}.{_m}")
     except ModuleNotFoundError as exc:

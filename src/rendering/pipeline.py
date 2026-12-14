@@ -68,8 +68,17 @@ def plan_shots(ep: Episode, teaser_f: int | None = None) -> list[Shot]:
         end_f = min(tr.n_frames - 1, pre + int(round((end_t + 0.25) * FPS)))
     winner = tr.meta.get("winner")
     shots: list[Shot] = []
-    for f in range(pre):
-        shots.append(Shot(f, "cold", f / FPS))
+    finale = bool(tr.meta.get("recipe", {}).get("finale"))
+    if teaser_f is not None and not finale and pre > 0:
+        # v7 hook: frame 1 is mid-action — a 0.8x flash-forward of the race's most packed collision moment
+        # (replaces the static gate lineup). Same length as the pre-roll so audio/narration timing is unchanged.
+        span = pre * 0.8
+        a = max(float(pre), min(teaser_f - span * 0.7, end_f - span))
+        for f in range(pre):
+            shots.append(Shot(min(float(tr.n_frames - 1), a + span * f / pre), "cold", f / FPS))
+    else:
+        for f in range(pre):
+            shots.append(Shot(f, "cold", f / FPS))
     hitstops = {pre + int(e.t * FPS) for e in tr.events
                 if (e.kind == "elimination" and e.data.get("hero")) or (e.kind == "impact" and e.data.get("hero_pair")
                                                                        and e.data.get("impulse", 0) > 1600)}
@@ -144,12 +153,15 @@ class Renderer:
                            if e.kind == "lead_change" or (e.kind == "elimination" and e.data.get("by_hero"))]
         self.world_rect = pygame.Rect(0, LAYOUT["viewport"][0], W, H - LAYOUT["viewport"][0])
         self.splat_wins: dict[str, list[float]] = {}
+        self.power_wins: dict[str, list[float]] = {}
         for e in self.tr.events:
             if e.kind == "impact" and e.data.get("impulse", 0) > 450:
                 for a in e.actors:
                     self.splat_wins.setdefault(a, []).append(e.t)
             elif e.kind == "elimination" and e.data.get("by_hero") and len(e.actors) > 1:
                 self.splat_wins.setdefault(e.actors[0], []).append(e.t)
+            elif e.kind == "trait" and e.data.get("power") and e.actors:
+                self.power_wins.setdefault(e.actors[0], []).append(e.t)
         self._lowest_slab_y = 0.0
         self._void = self._build_void() if self.tr.mode == "TOP_DOWN" else None
         self.biome = "day"
@@ -196,7 +208,7 @@ class Renderer:
         c = self._monotonic_alive[min(max(0, fi), len(self._monotonic_alive) - 1)]
         if segment == "cold":
             self._running_min_alive = len(self.tr.keys)
-            return len(self.tr.keys)
+            return c if fi >= self.pre else len(self.tr.keys)
         if segment == "play":
             self._running_min_alive = min(self._running_min_alive, c)
             return self._running_min_alive
@@ -1599,11 +1611,59 @@ class Renderer:
 
     def _draw_elemental_cues(self, cam: Cam, fi: int, idx: int, hero, sx: float, sy: float, vx: float, vy: float,
                              ang: float, face: float, grounded: bool, t_anim: float) -> None:
-        """v3.2: Distinct elemental trails & contact cues (Dash frost afterimages, Glitch 3-frame RGB split,
-        Magneto electric grip sparks, Grumble slope grip ticks)."""
+        """v7: Universal tapered speed ribbons + distinct elemental trails & contact cues (Dash frost afterimages,
+        Glitch 3-frame RGB split, Magneto electric grip sparks, Grumble slope grip ticks)."""
         z = cam.zoom
         spd = math.hypot(vx, vy)
         top = self.tr.mode == "TOP_DOWN"
+        # Universal tapered color-matched speed ribbon for fast-moving heroes (Dash uses its icy afterimages)
+        if hero.key != "dash" and spd > 215 and fi >= 2:
+            pts = [(sx, sy)]
+            px_prev, py_prev = sx, sy
+            jump_cap = 140.0 * z
+            for step in range(1, 6):
+                pf = fi - step
+                if pf < 0 or not (self.tr.flags[pf][idx] & T.ALIVE):
+                    break
+                wx, wy = float(self.tr.frames[pf][idx][0]), float(self.tr.frames[pf][idx][1])
+                psx, psy = cam.to_screen(wx, wy)
+                if math.hypot(psx - px_prev, psy - py_prev) > jump_cap:
+                    break
+                pts.append((psx, psy))
+                px_prev, py_prev = psx, psy
+            if len(pts) >= 3:
+                br = hero.radius * z
+                xs = [p[0] for p in pts]
+                ys = [p[1] for p in pts]
+                pad = int(br + 6)
+                bx0, by0 = int(min(xs)) - pad, int(min(ys)) - pad
+                bw, bh = max(8, int(max(xs)) - bx0 + pad), max(8, int(max(ys)) - by0 + pad)
+                if bw <= 600 and bh <= 600:
+                    rs = pygame.Surface((bw, bh), pygame.SRCALPHA)
+                    if hero.key == "glitch":
+                        g_ph, _ = self._glitch_state(fi)
+                        t_col = balls.GLITCH_CRIMSON if g_ph == "LEAD" else balls.GLITCH_CYAN
+                    elif hero.key == "floater":
+                        t_col = (140, 220, 255)
+                    else:
+                        rc = balls.rgb(hero.colour)
+                        t_col = (min(255, int(rc[0] * 0.65 + 90)), min(255, int(rc[1] * 0.65 + 90)),
+                                 min(255, int(rc[2] * 0.65 + 90)))
+                    spd_k = min(1.0, (spd - 215.0) / 260.0)
+                    n_seg = len(pts) - 1
+                    for j in range(n_seg - 1, -1, -1):
+                        frac = 1.0 - (j / max(1, n_seg))
+                        al = int(125 * spd_k * (frac ** 1.30))
+                        if al < 8:
+                            continue
+                        rw = max(2, int(br * (0.22 + 0.62 * frac)))
+                        a = (pts[j][0] - bx0, pts[j][1] - by0)
+                        b = (pts[j + 1][0] - bx0, pts[j + 1][1] - by0)
+                        pygame.draw.line(rs, (*t_col, al), a, b, rw)
+                        pygame.draw.circle(rs, (*t_col, al), a, rw * 0.5)
+                        if spd > 360 and j < 3:
+                            pygame.draw.line(rs, (255, 255, 255, int(al * 0.72)), a, b, max(1, rw // 3))
+                    self.frame.blit(rs, (bx0, by0))
         if hero.key == "dash" and spd > 195:
             # Crisp cyan frost/speed puck afterimage trail from recent trace frames + icy streak lines
             for step, al in ((3, 42), (2, 78), (1, 120)):
@@ -1687,7 +1747,7 @@ class Renderer:
             hero = HERO_BY_KEY.get(k)
             extra = self.extras.get(k)
             ex = EXPRESSIONS[int(expr[i])]
-            if alive and hero is not None and abs(w) > 9.0 and ex not in ("eliminated", "celebrating"):
+            if alive and hero is not None and abs(w) > 16.0 and ex not in ("eliminated", "celebrating"):
                 ex = "dizzy"
             scale, alpha = 1.0, 255
             if falling:
@@ -1696,11 +1756,25 @@ class Renderer:
                 alpha = int(255 * (1 - 0.4 * sq))
                 if hero is None:
                     ex = "scared"
-            if top and alive:
-                scenery.shadow(self.frame, (sx, sy), balls.body_radius(hero, extra) * z)
+            br = balls.body_radius(hero, extra) * z
+            z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+            infected_set = set(z_cur.get("infected") or ())
+            crown_holder = z_cur.get("crown_holder")
             play_t = (fi - self.pre) / FPS
-            heavy = any(0.0 <= play_t - ht <= 0.22 for ht in self.splat_wins.get(k, ()))
+            splat_hits = self.splat_wins.get(k, ())
+            heavy = any(0.0 <= play_t - ht <= 0.22 for ht in splat_hits)
+            hit_age = min((play_t - ht for ht in splat_hits if 0.0 <= play_t - ht <= 0.10), default=99.0)
+            hit_flash = max(0.0, 1.0 - hit_age / 0.10) if hit_age < 0.10 else 0.0
+            pwr_age = min((play_t - pt for pt in self.power_wins.get(k, ()) if 0.0 <= play_t - pt <= 0.45), default=99.0)
+            power_glow = max(0.0, 1.0 - pwr_age / 0.45) if pwr_age < 0.45 else 0.0
             grounded = not bool(f & T.AIRBORNE)
+            if alive:
+                if top:
+                    balls.draw_shadow(self.frame, (sx, sy + br * 0.88), br * 1.15, br * 0.44, alpha=88)
+                elif grounded:
+                    balls.draw_shadow(self.frame, (sx, sy + br * 0.94), br * 1.05, br * 0.30, alpha=92)
+                else:
+                    balls.draw_shadow(self.frame, (sx + 5 * z, sy + 8 * z), br * 0.94, br * 0.94, alpha=38)
             over_drop = (not top) and (not grounded) and (vy > 420 or (hero is None and ex == "scared"))
             pose = balls.pose_for(falling, vy, over_drop, heavy, False)
             look = (max(-1.0, min(1.0, vx / 300)), max(-1.0, min(1.0, vy / 300)))
@@ -1710,25 +1784,49 @@ class Renderer:
             balls.draw_ball(self.frame, hero, extra, (sx, sy), ang, face, (vx, vy), w, ex, pose, t_anim + i * 0.37, z,
                             squash=sq if alive else 0.0, scale=scale, alpha=alpha,
                             phase=g_phase if (hero and hero.key == "glitch") else "",
-                            look=look)
+                            look=look, hit_flash=hit_flash,
+                            infected=(alive and k in infected_set), power_glow=power_glow)
             screen[k] = (sx, sy)
+            has_crown = bool(alive and k == crown_holder)
+            if has_crown:
+                # Radiant golden Crown Holder ring + live progress arc toward winning!
+                cr_need = float(z_cur.get("crown_need") or 7.0)
+                cr_held = float((z_cur.get("scores") or {}).get(k, 0.0))
+                cr_frac = max(0.0, min(1.0, cr_held / max(0.1, cr_need)))
+                ring_r = int(br + 11 * z)
+                pygame.draw.circle(self.frame, (255, 214, 48), (int(sx), int(sy)), ring_r, max(2, int(3 * z)))
+                if cr_frac > 0.01:
+                    arc_rect = pygame.Rect(int(sx - ring_r - 3), int(sy - ring_r - 3), (ring_r + 3) * 2, (ring_r + 3) * 2)
+                    pygame.draw.arc(self.frame, (255, 248, 165), arc_rect, math.pi / 2, math.pi / 2 + 2 * math.pi * cr_frac, max(4, int(6 * z)))
+            is_leader = bool(alive and hero is not None and not (f & T.HAS_BOMB) and not falling and (
+                has_crown or (crown_holder is None and ranks and ranks.get(k) == 1 and k not in infected_set)
+            ))
+            if is_leader:
+                balls.draw_leader_crown(self.frame, sx, sy - br - 5 * z, z * (1.2 if has_crown else 1.0), t_anim)
             if alive and hero is not None:
-                pills.append((hero, sx, sy - hero.radius * z - 16, bool(f & T.FAN_FAV)))
-            z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+                pill_off = (36 * z + 10) if is_leader else 16
+                pills.append((hero, sx, sy - hero.radius * z - pill_off, bool(f & T.FAN_FAV)))
             if alive and self.meta["recipe"].get("goal") == "collect_items":
                 cnt = int((z_cur.get("scores") or {}).get(k, 0))
                 if cnt > 0:
-                    br = balls.body_radius(hero, extra) * z
                     bx_i, by_i = sx + br * 0.72, sy - br * 0.72
                     pygame.draw.circle(self.frame, BLACK, (int(bx_i), int(by_i)), 16)
                     pygame.draw.circle(self.frame, (255, 210, 36), (int(bx_i), int(by_i)), 13)
                     ct = hud.outlined(f"{cnt}", 20, fill=WHITE_, width=3)
                     self.frame.blit(ct, ct.get_rect(center=(int(bx_i), int(by_i))))
             if f & T.HAS_BOMB:
-                rad_b = balls.body_radius(hero, extra) * z
+                rad_b = br
                 pygame.draw.circle(self.frame, (255, 52, 52), (int(sx), int(sy)),
                                    int(rad_b + 8 + 4 * abs(math.sin(t_anim * 12))), 4)
                 self._bomb(sx, sy - rad_b - 12, t_anim, z_cur.get("bomb_timer"))
+        # Loose crown pickup rendering when hold_the_crown runs on any arena other than crown_colosseum
+        z_end = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+        if (not falling_only and z_end.get("crown_holder") is None and z_end.get("crown_pos")
+                and self.meta["recipe"].get("arena") != "crown_colosseum"):
+            cpx, cpy = z_end["crown_pos"]
+            csx, csy = cam.to_screen(cpx, cpy)
+            pygame.draw.circle(self.frame, (255, 214, 48), (int(csx), int(csy)), int((28 + 8 * math.sin(t_anim * 10)) * z), max(2, int(4 * z)))
+            balls.draw_leader_crown(self.frame, csx, csy + 10 * z, z * 1.4, t_anim)
         if show_tags and not falling_only:
             self._pills(pills, ranks or {}, screen, fi)
 
@@ -2019,7 +2117,10 @@ class Renderer:
     # ------------------------------------------------------------------ frame & Commentator Host state
     def _ranks(self, fi: int) -> dict[str, int]:
         rows, flags = self.tr.frames[fi], self.tr.flags[fi]
-        scores = self.tr.zones[min(fi, len(self.tr.zones) - 1)].get("scores") or {}
+        z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+        scores = z_cur.get("scores") or {}
+        infected_set = set(z_cur.get("infected") or ())
+        kotr_active = {z_cur.get("kotr_champ"), z_cur.get("kotr_chal")} - {None}
         alive_heroes = [i for i in range(len(self.tr.keys)) if (flags[i] & T.ALIVE) and self.tr.keys[i] in HERO_BY_KEY]
 
         def tie(i: int) -> float:
@@ -2029,7 +2130,13 @@ class Renderer:
                 return float(-rows[i, 1])
             return float(-rows[i, 0])
 
-        alive_heroes.sort(key=lambda i: (bool(flags[i] & T.HAS_BOMB), -float(scores.get(self.tr.keys[i], 0.0)), tie(i)))
+        alive_heroes.sort(key=lambda i: (
+            bool(flags[i] & T.HAS_BOMB),
+            self.tr.keys[i] in infected_set,
+            bool(kotr_active and self.tr.keys[i] not in kotr_active),
+            -float(scores.get(self.tr.keys[i], 0.0)),
+            tie(i),
+        ))
         w = self.meta.get("winner")
         if w and w in HERO_BY_KEY and flags[self.tr.index(w)] & T.WINNER:
             alive_heroes.sort(key=lambda i: self.tr.keys[i] != w)
@@ -2088,12 +2195,22 @@ class Renderer:
         return None
 
     def _draw_cold_hook_banner(self, seg_t: float) -> None:
-        """P1.1: Crisp <= 1.5s instant-action viewer hook overlay ('PICK YOUR FIGHTER!' or 'WHO SURVIVES?')."""
+        """v7: <= 1.5s question hook over the mid-action flash-forward ('ONLY ONE ESCAPES!' etc.)."""
         goal = str(self.meta.get("recipe", {}).get("goal") or "reach_finish")
-        text = "WHO SURVIVES?" if (self.tr.mode == "TOP_DOWN" or goal in ("last_one_standing", "survive_timer", "hot_potato_bomb")) else "PICK YOUR FIGHTER!"
-        fav = self.meta.get("recipe", {}).get("favour")
-        if fav and fav in (self.meta.get("heroes") or []) and fav in HERO_BY_KEY:
-            text = f"BUILT FOR {HERO_BY_KEY[fav].name.upper()}!"
+        arena = str(self.meta.get("recipe", {}).get("arena") or "")
+        hooks = {
+            "reach_finish": "ONLY ONE ESCAPES!",
+            "last_one_standing": "ONLY ONE SURVIVES!",
+            "push_others_out": "ONLY ONE STAYS ON!",
+            "survive_timer": "WHO MAKES IT OUT?",
+            "hot_potato_bomb": "WHO GETS BLOWN UP?",
+            "hold_a_zone": "ONLY ONE OWNS THE ZONE!",
+            "collect_items": "WHO GRABS IT ALL?",
+            "king_of_the_ring": "WHO RUNS THE GAUNTLET?",
+            "zombie_infection": "WHO SURVIVES THE ZOMBIES?",
+            "hold_the_crown": "WHO KEEPS THE CROWN?",
+        }
+        text = "WHO ESCAPES THE CAGE?" if arena == "rotating_cage" else hooks.get(goal, "ONLY ONE SURVIVES!")
         k_in = min(1.0, seg_t / 0.14)
         k_out = 1.0 if seg_t < TIMELINE.cold_open_s - 0.22 else max(0.0, (TIMELINE.cold_open_s - seg_t) / 0.22)
         alpha = int(255 * min(k_in, k_out))
@@ -2144,7 +2261,7 @@ class Renderer:
         self.world_rect = crop_rect
         try:
             self.frame.set_clip(crop_rect)
-            self.draw_world(cam, fi, t_anim, 0.0 if shot.segment == "cold" else play_t)
+            self.draw_world(cam, fi, t_anim, 0.0 if (shot.segment == "cold" and fi < self.pre) else play_t)
             self.frame.set_clip(crop_rect)
             self.draw_contestants(cam, tf if slow else fi, t_anim, ranks=ranks, show_tags=active_seg)
             if shot.segment == "replay":
@@ -2191,14 +2308,14 @@ class Renderer:
         ranks = self._ranks(hud_fi)
         slow = shot.segment in ("cold", "replay")
         self.frame.set_clip(None)
-        self.draw_world(cam, fi, t_anim, 0.0 if shot.segment == "cold" else play_t)
+        self.draw_world(cam, fi, t_anim, 0.0 if (shot.segment == "cold" and fi < self.pre) else play_t)
         self.frame.set_clip(self.world_rect)
         self.draw_contestants(cam, tf if slow else fi, t_anim, ranks=ranks,
                               show_tags=shot.segment in ("play", "replay"))
         # P0.1: Trigger confetti particle burst immediately throughout the 1.5s 0.3x slow-motion finish sequence!
         if shot.segment == "replay":
             effects.draw_confetti(self.frame, shot.seg_t, 5, self.world_rect)
-        if shot.segment == "cold" and not self.finale:
+        if shot.segment == "cold" and not self.finale and tf < self.pre:
             self._draw_spotlights(cam, fi, shot.seg_t)
         if shot.segment in ("play", "replay", "cold"):
             self.draw_juice(cam, eff_play_t, t_anim, popups=False)
@@ -2418,9 +2535,23 @@ class Renderer:
             rem = float(zone.get("bomb_timer", 0.0))
             label = f"HOT POTATO  {rem:.1f}S"
             accent = (255, 68, 68) if rem < 1.8 else (255, 148, 48)
+        elif goal == "king_of_the_ring":
+            bout = int(zone.get("kotr_bout", 1))
+            tot_b = int(zone.get("kotr_total", 9))
+            label = f"1V1 LADDER • BOUT {bout}/{tot_b}"
+            accent = (255, 196, 48)
+        elif goal == "zombie_infection":
+            surv = int(zone.get("survivors", 10))
+            tot_z = int(zone.get("zombie_total", 10))
+            label = f"ZOMBIE SURVIVORS: {surv}/{tot_z}"
+            accent = (92, 255, 96) if surv > 2 else (255, 72, 88)
+        elif goal == "hold_the_crown":
+            need = float(zone.get("crown_need") or 7.0)
+            label = f"HOLD THE CROWN  {top_val:.1f}/{need:.1f}S" if top_hero else "GRAB THE CROWN!"
+            accent = (255, 214, 48)
 
         txt = hud.outlined(label, 24, fill=WHITE_, width=3)
-        extra_icon = 36 if top_hero and goal in ("collect_items", "hold_a_zone", "push_others_out") else 0
+        extra_icon = 36 if top_hero and goal in ("collect_items", "hold_a_zone", "push_others_out", "hold_the_crown") else 0
         w = min(560, txt.get_width() + 62 + extra_icon)
         h = 42
         box = pygame.Rect(0, 0, w, h)
@@ -2437,8 +2568,13 @@ class Renderer:
                     col_f = BLACK if (r_i + c_i) % 2 else WHITE_
                     pygame.draw.rect(self.frame, col_f, (icx - 10 + c_i * 10, icy - 10 + r_i * 10, 10, 10))
             pygame.draw.rect(self.frame, accent, (icx - 10, icy - 10, 20, 20), 2)
-        elif goal in ("last_one_standing", "collect_items"):
+        elif goal in ("last_one_standing", "collect_items", "hold_the_crown", "king_of_the_ring"):
             hud._crown_badge(self.frame, icx, icy + 2, 24)
+        elif goal == "zombie_infection":
+            pygame.draw.circle(self.frame, BLACK, (icx, icy), 12)
+            pygame.draw.circle(self.frame, (96, 255, 86), (icx, icy), 9)
+            pygame.draw.circle(self.frame, BLACK, (icx - 3, icy - 1), 2)
+            pygame.draw.circle(self.frame, BLACK, (icx + 3, icy - 1), 2)
         elif goal == "survive_timer":
             hud._draw_hourglass_icon(self.frame, icx, icy, 11)
         elif goal == "hold_a_zone":

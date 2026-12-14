@@ -220,6 +220,8 @@ def main(argv: list[str] | None = None) -> int:
     if arena_req is None and a.mode is None and day >= recipe_generator.v6_from_day():
         # v6 playoff specials: a 2-ball Duel Dome for Qualifier 1, the 3-pocket Triangle Throne for the Grand Final
         arena_req = {"qualifier_1": "duel_dome", "grand_final": "triangle_throne"}.get(league.stage_for_race(race_num))
+        if arena_req is None:
+            arena_req = recipe_generator.scheduled_arena_for_day(day)
     recipe, relaxed = recipe_generator.generate(
         entries,
         day,

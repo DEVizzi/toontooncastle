@@ -45,7 +45,7 @@ class Goal:
             return
         if getattr(self.sim.arena, "true_finish", False) and len(self.sim.alive()) > 1 and how != "tiebreak":
             return                         # v3.3: Rotating Disc only ends at genuine ALIVE: 1
-        if getattr(self.sim, "single_winner", False) and len(self.sim.alive()) > 1 and how not in ("finish", "cap"):
+        if getattr(self.sim, "single_winner", False) and len(self.sim.alive()) > 1 and how not in ("finish", "cap", "survivor", "crown"):
             self.sim.start_sudden_death(t)  # v6: never crown a ball while rivals live - SUDDEN DEATH until ALIVE: 1
             return
         if getattr(self.sim, "single_winner", False) and how == "finish":
@@ -358,8 +358,249 @@ class HotPotatoBomb(Goal):
         return {"bomb": self.holder, "bomb_timer": max(0.0, self.next_pop - self.sim.t)}
 
 
+class KingOfTheRingGoal(Goal):
+    """v7 1v1 Gauntlet Ladder: active fighters aggressively duel each other; ranking = survival order."""
+    key = "king_of_the_ring"
+
+    def score(self, c):
+        streaks = getattr(self.sim.arena, "streaks", {})
+        return streaks.get(c.key, 0) * 1000.0 + self.tiebreak(c)
+
+    def target(self, c):
+        opp_fn = getattr(self.sim.arena, "opponent_of", None)
+        opp = opp_fn(c) if opp_fn is not None else None
+        if opp is not None:
+            return opp.pos
+        return super().target(c)
+
+
+class ZombieInfection(Goal):
+    """v7 Zombie Infection: 1 ball starts as Patient Zero and infects survivors on contact. 1v9 turns into 9v1;
+    the last uninfected hero wins immediately!"""
+    key = "zombie_infection"
+
+    def __init__(self, sim):
+        super().__init__(sim)
+        self.infected: set[str] = set()
+        self.infected_order: list[str] = []
+        self.bite_cd: dict[str, float] = {}
+        self.started = False
+        self.limit = 21.0
+
+    def _infect(self, victim: "Contestant", t: float, biter: "Contestant | None" = None) -> None:
+        if victim.key in self.infected:
+            return
+        self.infected.add(victim.key)
+        self.infected_order.append(victim.key)
+        self.bite_cd[victim.key] = t + 0.30
+        if biter is not None:
+            self.bite_cd[biter.key] = t + 0.25
+            biter.score += 1.0
+            dx, dy = victim.pos[0] - biter.pos[0], victim.pos[1] - biter.pos[1]
+            d = math.hypot(dx, dy) or 1.0
+            victim.body.apply_impulse_at_world_point(
+                (dx / d * 190.0 * victim.body.mass, dy / d * 190.0 * victim.body.mass), victim.body.position
+            )
+            self.sim.event("zombie_bite", [victim.key, biter.key], victim.pos, hero=victim.is_hero, by_hero=biter.is_hero)
+        else:
+            self.sim.event("zombie_start", [victim.key], victim.pos, hero=victim.is_hero)
+
+    def check(self, t: float) -> None:
+        alive = self.sim.alive()
+        if not alive:
+            return
+        if not self.started and t >= 0.65:
+            self.started = True
+            p0 = self.sim.rng.choice(alive)
+            self._infect(p0, t, biter=None)
+        if not self.started:
+            return
+
+        # Zombies get a crisp speed surge (ramping late so the final 1-2 survivors can't stall forever)
+        zombies = [c for c in alive if c.key in self.infected]
+        clean = [c for c in alive if c.key not in self.infected]
+        surge = 260.0 + 38.0 * max(0.0, t - 4.0)
+        for z in zombies:
+            if not clean:
+                break
+            tgt = min(clean, key=lambda o: math.hypot(o.pos[0] - z.pos[0], o.pos[1] - z.pos[1]))
+            dx, dy = tgt.pos[0] - z.pos[0], tgt.pos[1] - z.pos[1]
+            d = math.hypot(dx, dy) or 1.0
+            self.sim.push(z, dx / d * surge * z.body.mass, dy / d * surge * z.body.mass)
+
+        # Spread infection on contact / close graze
+        for z in list(zombies):
+            if t < self.bite_cd.get(z.key, 0.0):
+                continue
+            zx, zy = z.pos
+            for s in list(clean):
+                if s.key in self.infected:
+                    continue
+                if math.hypot(s.pos[0] - zx, s.pos[1] - zy) <= z.radius + s.radius + 9.0:
+                    self._infect(s, t, biter=z)
+                    clean = [c for c in alive if c.key not in self.infected]
+                    if len(clean) <= 1:
+                        break
+            if len(clean) <= 1:
+                break
+
+        if len(clean) == 1:
+            self.declare(clean[0].key, t, "survivor")
+        elif len(clean) == 0 and self.infected_order:
+            self.declare(self.infected_order[-1], t, "survivor")
+        elif t >= self.limit and clean:
+            # Farthest clean survivor from nearest zombie wins on timer
+            best = max(clean, key=lambda c: min((math.hypot(c.pos[0] - z.pos[0], c.pos[1] - z.pos[1]) for z in zombies), default=0.0))
+            self.declare(best.key, t, "survivor")
+
+    def score(self, c):
+        if not c.alive:
+            return -1e6 + (c.eliminated_at or 0.0)
+        if c.key not in self.infected:
+            return 1e5 + self.tiebreak(c)
+        idx = self.infected_order.index(c.key) if c.key in self.infected_order else 0
+        return float(idx) * 100.0 + self.tiebreak(c) * 0.01
+
+    def ranking(self) -> list[str]:
+        alive = sorted(self.sim.alive(), key=self.score, reverse=True)
+        dead = sorted((c for c in self.sim.contestants if not c.alive), key=lambda c: c.eliminated_at or 0, reverse=True)
+        return [c.key for c in alive] + [c.key for c in dead]
+
+    def target(self, c):
+        alive = self.sim.alive()
+        x, y = c.pos
+        if c.key in self.infected:
+            clean = [o for o in alive if o.key not in self.infected]
+            if clean:
+                return min(clean, key=lambda o: math.hypot(o.pos[0] - x, o.pos[1] - y)).pos
+            return super().target(c)
+        zombies = [o for o in alive if o.key in self.infected]
+        if zombies:
+            nz = min(zombies, key=lambda o: math.hypot(o.pos[0] - x, o.pos[1] - y))
+            dx, dy = x - nz.pos[0], y - nz.pos[1]
+            d = math.hypot(dx, dy) or 1.0
+            # Flee with slight tangential juke so survivors circle pillars instead of pinning themselves in corners
+            tx = x + (dx / d * 150.0 - dy / d * 55.0)
+            ty = y + (dy / d * 150.0 + dx / d * 55.0)
+            lim = getattr(self.sim.arena, "spawn_r", 270.0) * max(0.5, self.sim.edge_k)
+            r = math.hypot(tx, ty)
+            if r > lim:
+                tx, ty = tx * lim / r, ty * lim / r
+            return tx, ty
+        return super().target(c)
+
+    def zone_state(self):
+        alive = self.sim.alive()
+        clean_n = sum(1 for c in alive if c.key not in self.infected)
+        return {
+            "infected": sorted(self.infected),
+            "survivors": clean_n,
+            "zombie_total": len(alive),
+        }
+
+
+class HoldTheCrown(Goal):
+    """v7 Hold the Crown (Keep-Away): one gleaming crown spawns at center. All 9 rivals hunt the Crown Holder;
+    bumping the holder steals the crown. First hero to accumulate 7.0 s wearing the crown wins!"""
+    key = "hold_the_crown"
+
+    def __init__(self, sim):
+        super().__init__(sim)
+        self.holder: str | None = None
+        self.crown_pos: tuple[float, float] = (0.0, 0.0)
+        self.steal_cd: float = 0.0
+        self.need: float = 7.0
+        self.limit: float = 22.0
+
+    def check(self, t: float) -> None:
+        alive = self.sim.alive()
+        if not alive:
+            return
+        self.steal_cd = max(0.0, self.steal_cd - 1.0 / 30.0)
+
+        # If holder fell off the arena, drop crown back to center
+        if self.holder is not None and not self.sim.by_key[self.holder].alive:
+            self.holder = None
+            self.crown_pos = (0.0, 0.0)
+            self.sim.event("crown_drop", [], self.crown_pos)
+
+        # Pick up loose crown
+        if self.holder is None:
+            cx, cy = self.crown_pos
+            for c in alive:
+                if math.hypot(c.pos[0] - cx, c.pos[1] - cy) <= c.radius + 30.0:
+                    self.holder = c.key
+                    self.steal_cd = 0.45
+                    self.sim.event("crown_grab", [c.key], c.pos, hero=c.is_hero)
+                    break
+            return
+
+        h = self.sim.by_key[self.holder]
+        self.crown_pos = h.pos
+        h.score += 1.0 / 30.0
+        # Slight golden-crown weight drag so chasers can catch up and force dramatic steals!
+        v = h.body.velocity
+        self.sim.push(h, -v.x * h.body.mass * 0.45, -v.y * h.body.mass * 0.45)
+
+        if h.score >= self.need:
+            self.declare(h.key, t, "crown")
+            return
+
+        # Contact steal check
+        if self.steal_cd <= 0.0:
+            hx, hy = h.pos
+            for o in alive:
+                if o is h:
+                    continue
+                if math.hypot(o.pos[0] - hx, o.pos[1] - hy) <= h.radius + o.radius + 9.0:
+                    prev_k = h.key
+                    self.holder = o.key
+                    self.steal_cd = 0.50
+                    dx, dy = hx - o.pos[0], hy - o.pos[1]
+                    d = math.hypot(dx, dy) or 1.0
+                    h.body.apply_impulse_at_world_point((dx / d * 220.0 * h.body.mass, dy / d * 220.0 * h.body.mass), h.body.position)
+                    self.sim.event("crown_steal", [o.key, prev_k], o.pos, hero=o.is_hero, by_hero=h.is_hero)
+                    break
+
+        if t >= self.limit:
+            best = max(alive, key=self.score)
+            self.declare(best.key, t, "crown")
+
+    def score(self, c):
+        return c.score * 10000.0 + self.tiebreak(c)
+
+    def target(self, c):
+        x, y = c.pos
+        if self.holder is None:
+            return self.crown_pos
+        if c.key == self.holder:
+            # Crown holder jukes away from the nearest chaser while staying inside the colosseum
+            chasers = [o for o in self.sim.alive() if o is not c]
+            if chasers:
+                nc = min(chasers, key=lambda o: math.hypot(o.pos[0] - x, o.pos[1] - y))
+                dx, dy = x - nc.pos[0], y - nc.pos[1]
+                d = math.hypot(dx, dy) or 1.0
+                tx = x + (dx / d * 165.0 - dy / d * 70.0)
+                ty = y + (dy / d * 165.0 + dx / d * 70.0)
+                lim = getattr(self.sim.arena, "spawn_r", 275.0) * max(0.5, self.sim.edge_k)
+                r = math.hypot(tx, ty)
+                if r > lim:
+                    tx, ty = tx * lim / r, ty * lim / r
+                return tx, ty
+            return super().target(c)
+        return self.sim.by_key[self.holder].pos
+
+    def zone_state(self):
+        return {
+            "crown_holder": self.holder,
+            "crown_pos": self.crown_pos,
+            "crown_need": self.need,
+            "scores": {c.key: round(c.score, 2) for c in self.sim.contestants if c.score},
+        }
+
+
 GOAL_CLASSES = {g.key: g for g in (ReachFinish, LastOneStanding, SurviveTimer, CollectItems, HoldAZone, PushOthersOut,
-                                    HotPotatoBomb)}
+                                    HotPotatoBomb, KingOfTheRingGoal, ZombieInfection, HoldTheCrown)}
 
 
 def make(sim: "Sim") -> Goal:

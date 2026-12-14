@@ -92,7 +92,8 @@ class PowerSystem:
 
     # ------------------------------------------------------------------ main hook (once per frame per hero)
     def update(self, sim, c) -> None:
-        if not self.enabled or c.hero is None or not c.alive or c.finished or sim.t < 1.0:
+        is_active = getattr(sim.arena, "is_active", None)
+        if not self.enabled or c.hero is None or not c.alive or c.finished or sim.t < 1.0 or (is_active is not None and not is_active(c)):
             return
         p = POWERS.get(c.hero.key)
         if p is None or p.key == "blink" or c.stun > 0:

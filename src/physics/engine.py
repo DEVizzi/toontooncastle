@@ -726,10 +726,15 @@ class Sim:
 
     def _post_frame(self, dt: float) -> None:
         tl = TIMELINE
+        is_active = getattr(self.arena, "is_active", None)
         for c in self.contestants:
             if not c.alive:
                 if c.fall_t >= 0:
                     c.fall_t += dt
+                continue
+            if is_active is not None and not is_active(c):
+                c.body.velocity = (0.0, 0.0)
+                c.body.angular_velocity = 0.0
                 continue
             c.squash = max(0.0, c.squash - dt / (8 / FPS))
             if c.stun > 0:
@@ -789,25 +794,28 @@ class Sim:
             hx = [c.pos[0] for c in alive if c.is_hero] or [c.pos[0] for c in alive]
             target = cluster_center(hx, settings()["render"]["cluster_window_px"])
             self.cam_x += (target - self.cam_x) * min(1.0, dt * 2.5)
-        if self.mode == SIDE and self.finish_x is not None and self.t > 3.0 and not vert_tower:
-            esc_units = sum(TIMELINE.speed_at(3.0 + i * 0.1) * 0.1 for i in range(int((self.cfg["pacing"]["chase_finish_s"] - 3.0) * 10)))
-            k = min(self.cfg["pacing"]["chase_max"], max(self.cfg["pacing"]["chase_min"], self.pressure))
+        if self.mode == SIDE and self.finish_x is not None and self.t > 5.0 and not vert_tower:
+            esc_units = sum(TIMELINE.speed_at(5.0 + i * 0.1) * 0.1 for i in range(max(10, int((self.cfg["pacing"]["chase_finish_s"] - 5.0) * 10))))
+            k = min(self.cfg["pacing"]["chase_max"], max(self.cfg["pacing"]["chase_min"], self.pressure * 0.72))
             self.chase_x += (self.finish_x / esc_units) * self.speed_mult * k * dt * float(getattr(self.arena, "chase_scale", 1.0))
             duel = [c.pos[0] for c in alive if c.is_hero]
-            if 2 <= len(duel) <= 3 and max(duel) - min(duel) > 1100.0:
-                # v4.3: compress a spread-out final duel (camera keeps the lead cluster big + edge rival pill)
-                self.chase_x += (self.finish_x / esc_units) * self.speed_mult * 0.65 * dt
+            if 2 <= len(duel) <= 3 and max(duel) - min(duel) > 1250.0:
+                self.chase_x += (self.finish_x / esc_units) * self.speed_mult * 0.25 * dt
             if self.overtime:
                 alive_x = [c.pos[0] for c in alive]
                 if alive_x:
-                    target_w = min(alive_x) - 120
-                    self.chase_x = max(self.chase_x, self.chase_x + (target_w - self.chase_x) * min(1.0, dt * 1.6))
+                    target_w = min(alive_x) - 260
+                    self.chase_x = max(self.chase_x, self.chase_x + (target_w - self.chase_x) * min(1.0, dt * 0.55))
             n_heroes = sum(1 for c in alive if c.is_hero)
             lag_mult = 1.65 if len(self.contestants) <= 10 else (1.35 if n_heroes <= 4 else 1.0)
             lag = float(self.cfg["wall_lag_px"]) * lag_mult * float(getattr(self.arena, "lag_scale", 1.0))
             lag_floor = self.cam_x - lag
-            if self.t > 6.0 and self.chase_x < lag_floor:
-                self.chase_x += (lag_floor - self.chase_x) * min(1.0, dt * 1.2)
+            if self.t > 8.0 and self.chase_x < lag_floor:
+                self.chase_x += (lag_floor - self.chase_x) * min(1.0, dt * 0.50)
+            # v7 safeguard: on finish-line races, never let the fire wall overtake the front-runner before the goal
+            if self.goal.key == "reach_finish" and alive:
+                lead_x = max(c.pos[0] for c in alive)
+                self.chase_x = min(self.chase_x, lead_x - 340.0)
             self.zones["chase_x"] = self.chase_x
         pc = self.cfg["pacing"]
         if self.mode != SIDE and self.t >= pc["shrink_start_s"] and not getattr(self.arena, "no_shrink", False):

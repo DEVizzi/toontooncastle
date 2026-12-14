@@ -226,19 +226,19 @@ def select_cast_for_race(state: dict[str, Any], rng: random.Random) -> tuple[lis
 
     if st == "league":
         heroes = [HERO_BY_KEY[k] for k in season_roster(state)]
-        # keep the field at ~14 bodies: 10 heroes + 4 dummies (S1), 12 heroes + 2 dummies (S2+)
-        return heroes, make_extras(max(2, 14 - len(heroes)), rng, golden=False), False
+        # v7: heroes only — crash dummies removed from every stage
+        return heroes, [], False
 
     if st == "play_in":
-        # Ranks #4-#10 (7 Heroes) + 4 Dummies
+        # Ranks #4-#10 (7 Heroes)
         keys = table[3:10]
-        return [HERO_BY_KEY[k] for k in keys], make_extras(4, rng, golden=False), False
+        return [HERO_BY_KEY[k] for k in keys], [], False
 
     if st == "qualifier_1":
         # Ranks #1 vs #2 + 6 Crash Dummies
         seeds = po.get("seeds") or table[:3]
         keys = seeds[:2]
-        return [HERO_BY_KEY[k] for k in keys], make_extras(6, rng, golden=False), False
+        return [HERO_BY_KEY[k] for k in keys], [], False
 
     if st == "qualifier_2":
         # Loser of Q1 vs #3 vs #4 (Wildcard Winner) + 6 Dummies
@@ -252,7 +252,7 @@ def select_cast_for_race(state: dict[str, Any], rng: random.Random) -> tuple[lis
                 break
             if fallback_k not in keys and fallback_k != po.get("q1_winner"):
                 keys.append(fallback_k)
-        return [HERO_BY_KEY[k] for k in keys[:3]], make_extras(6, rng, golden=False), False
+        return [HERO_BY_KEY[k] for k in keys[:3]], [], False
 
     # Episode 30: THE GRAND FINAL — 3 Finalist Heroes + 6 Golden Crash Dummies!
     finalists = list(po.get("finalists") or [])
@@ -265,7 +265,7 @@ def select_cast_for_race(state: dict[str, Any], rng: random.Random) -> tuple[lis
                 break
             if k not in finalists:
                 finalists.append(k)
-    return [HERO_BY_KEY[k] for k in finalists[:3]], make_extras(6, rng, golden=True), True
+    return [HERO_BY_KEY[k] for k in finalists[:3]], [], True
 
 
 @dataclass

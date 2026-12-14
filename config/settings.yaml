@@ -14,7 +14,7 @@ video:
   fps: 30
   crf: 20
   preset: "veryfast"
-  duration_min_s: 20
+  duration_min_s: 14
   duration_max_s: 50
 
 # §4 master episode timeline (single source of truth; read through src/config.TIMELINE)
@@ -24,7 +24,7 @@ timeline:
   cold_open_s: 1.2              # v5.0: <= 1.5s instant-action cold open ("PICK YOUR FIGHTER!" / "WHO SURVIVES?")
   flash_forward_s: 1.0
   flash_forward_chance: 0.0
-  gameplay_target_min_s: 18
+  gameplay_target_min_s: 12
   gameplay_target_max_s: 25
   forced_resolution_s: 25
   hard_stop_s: 26
@@ -53,9 +53,9 @@ layout:
 
 cast:
   spotlight_heroes: 10          # v3.0: all 10 heroes every episode
-  extras_range: [3, 5]          # crash dummies
+  extras_range: [0, 0]          # v7: crash dummies removed
   mega_heroes: 10
-  mega_extras: 5
+  mega_extras: 0
   extra_radius: 20
 
 physics:
@@ -75,7 +75,7 @@ physics:
     final_push_s: 10         # centrifugal drift + spin ramp over the final seconds
     spin_ramp: 0.7           # +70% spin at full ramp
     centrifugal: 1050        # outward accel (px/s^2) at the rim at full ramp
-  wall_lag_px: 850           # v3.3 SIDE: elimination wall never lags more than this behind the action cluster
+  wall_lag_px: 1250          # v7: slower, gentler chasing wall so heroes actually reach the finish line
   flight_vy_min: -680        # v3.3 Boing/Floater peak upward speed cap
   flight_ceiling_px: 360     # v3.3 Boing/Floater soft altitude cap above the local track
   floater_air_drag: 0.42     # per second while airborne (v3.2: floaty long arcs)
@@ -101,9 +101,9 @@ physics:
     pressure_gain: 4.0
     pressure_max: 3.0
     left_behind_views: 2.3    # LEFT BEHIND distance behind the camera centre, in 1080-px view widths
-    chase_finish_s: 32        # SIDE collapsing floor would reach the finish line at this gameplay time
-    chase_min: 0.4
-    chase_max: 1.15
+    chase_finish_s: 52        # v7: slower chasing fire wall so heroes can reach the finish line
+    chase_min: 0.24
+    chase_max: 0.70
     shrink_start_s: 3
     shrink_rate: 0.018
     edge_k_min: 0.42
@@ -128,8 +128,8 @@ physics:
   course_ramp: [0.6, 1.1]  # SIDE gap-width multiplier from the start to the finish of a course
 
 render:
-  side_zoom: 1.0          # default SIDE_VIEW zoom
-  side_zoom_range: [0.86, 1.60]   # v5.0: general-play floor 0.86x; Final-3 zooms into 1.40x-1.60x
+  side_zoom: 1.08         # v7: closer camera so balls read bigger and sharper on mobile
+  side_zoom_range: [0.96, 1.66]   # v7: tighter zoom floor for big readable heroes
   duel_min_zoom: 0.76     # v4.3: final 2-3 moderately spaced (650-1100 px) may pull back to 0.76x, never below
   cam_max_vx: 760         # v5.0 smooth-damp max pan velocity (px/s, world)
   cam_max_vy: 560
@@ -143,9 +143,16 @@ render:
 mode_mix: {SIDE_VIEW: 0.65, TOP_DOWN: 0.35}
 v6_from_day: 2            # first season day that draws from the 21 v6 league arenas (earlier days replay the legacy pool)
 
+# v7 pinned daily schedule by total_day (runs exact mode on these days, then randomizes across all arenas 1/day)
+scheduled_arenas:
+  21: zombie_outbreak      # Today (Dec 14): Zombie Infection
+  22: rotating_cage        # Tomorrow (Dec 15): Escape the Rotating Cage
+  23: king_of_the_ring     # Day +2 (Dec 16): King of the Ring (1v1 Ladder)
+  24: crown_colosseum      # Day +3 (Dec 17): Hold the Crown
+
 scorer:
   seeds_per_batch: 8
-  min_video_s: 22        # v6+: a Short shorter than this is re-simulated (then another arena) before publishing
+  min_video_s: 17        # v7: punchier Shorts length (without dummies, races resolve faster)
   video_overhead_s: 6.8  # cold open + replay + winner card around the gameplay (measured ~7.2 s)
   remake_seeds: 60
   single_winner: true     # v6+: no forced/timer winner while rivals live -> SUDDEN DEATH until ALIVE: 1

@@ -58,6 +58,15 @@ ARENA_LINES: dict[str, tuple[tuple[str, ...], str]] = {
                     "Flippers launch you. The drain kills."),
     "swing_canyon": (("Jump at the wrong time and fall forever!", "These swings are over a bottomless canyon!"),
                      "Ride the swings, jump at the peak."),
+    # ---------------------------------------------------------------- v7 signature formats
+    "king_of_the_ring": (("Two balls enter. Winner stays on!", "Nine 1v1 bouts. Who runs the gauntlet?"),
+                         "1v1 bouts. Winner stays in the ring."),
+    "rotating_cage": (("Three spinning rings. One tiny gap!", "Can anyone escape the rotating cage?"),
+                      "Bounce through all three spinning rings."),
+    "zombie_outbreak": (("One touch and you're a zombie!", "Patient Zero is loose in the lab!"),
+                        "Zombies infect everyone they touch."),
+    "crown_colosseum": (("One crown. Nine hunters. Good luck!", "Grab the crown and run for your life!"),
+                        "Bump the holder to steal the crown."),
     # ---------------------------------------------------------------- legacy arenas
     "ramp_descent": (("Full speed down the ramp of doom!",), "Race down the ramps, dodge the drops."),
     "pachinko_drop": (("A pachinko machine full of balls!",), "Bounce down through the pegs."),
@@ -86,6 +95,9 @@ GOAL_LINES: dict[str, str] = {
     "collect_items": "Most crowns wins!",
     "hold_a_zone": "Hold the zone to win!",
     "hot_potato_bomb": "Don't be holding the bomb!",
+    "king_of_the_ring": "Beat every challenger to win!",
+    "zombie_infection": "Last uninfected ball wins!",
+    "hold_the_crown": "Hold the crown 7 seconds to win!",
 }
 
 # arena-specific win wording for reach_finish (where "the flag" isn't a flag)
@@ -93,6 +105,7 @@ FINISH_LINES: dict[str, str] = {
     "plinko_cashout": "Land in the gold bin to win!",
     "pinball_pit": "Hit the jackpot lane to win!",
     "inferno_ascent": "First to the top wins!",
+    "rotating_cage": "First to escape all three rings wins!",
 }
 
 GENERIC_HOOKS = ("Only one ball survives this!", "Pick your ball before it's too late!")

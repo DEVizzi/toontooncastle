@@ -830,6 +830,5 @@ def draw_floating_platform(frame: pygame.Surface, centre, radius: float, zoom: f
 
 
 def shadow(frame: pygame.Surface, pos, r: float) -> None:
-    s = pygame.Surface((max(4, int(r * 2.4)), max(4, int(r * 0.9))), pygame.SRCALPHA)
-    pygame.draw.ellipse(s, (0, 0, 0, 72), s.get_rect())
-    frame.blit(s, s.get_rect(center=(pos[0], pos[1] + r * 0.95)))
+    from src.rendering import balls
+    balls.draw_shadow(frame, (pos[0], pos[1] + r * 0.92), r * 1.15, r * 0.44, alpha=84)

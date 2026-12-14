@@ -41,6 +41,9 @@ GOAL_TAGS: dict[str, tuple[str, ...]] = {
     "hold_a_zone": ("king of the hill",),
     "push_others_out": ("marble battle royale", "knockout battle"),
     "hot_potato_bomb": ("hot potato",),
+    "king_of_the_ring": ("1v1 marble tournament", "king of the ring"),
+    "zombie_infection": ("zombie tag", "infection game"),
+    "hold_the_crown": ("hold the crown", "keep away"),
 }
 
 # Signature feature of every arena (keyword-rich, truthful description of what viewers will see)
@@ -110,6 +113,18 @@ TITLE_TEMPLATES: dict[str, tuple[str, ...]] = {
         "Don't Get Caught With the Bomb! 💣 Pick a Ball",
         "Hot Potato Bomb Marble Race 💣 Which Ball Wins?",
     ),
+    "king_of_the_ring": (
+        "1v1 Marble Gauntlet! 🥊 Winner Stays On",
+        "9 Marble Bouts, 1 Crown 👑 King of the Ring",
+    ),
+    "zombie_infection": (
+        "Zombie Infection Marble Race 🧟 Who Survives?",
+        "1 Zombie vs 9 Balls 🧟 Last Survivor Wins!",
+    ),
+    "hold_the_crown": (
+        "1 Crown vs 9 Hunters 👑 Who Holds On?",
+        "Hold the Crown to Win! 👑 Pick a Ball",
+    ),
 }
 STAGE_TITLES: dict[str, tuple[str, ...]] = {
     "play_in": ("Win or Go Home! 🏆 Playoff Marble Race", "Playoff Time! 🏆 Only the Winner Moves On"),
@@ -125,6 +140,9 @@ WIN_CLAUSE: dict[str, str] = {
     "hold_a_zone": "Hold the hill to win 👑",
     "push_others_out": "Knock everyone out to win 💥",
     "hot_potato_bomb": "Don't get caught holding the bomb 💣",
+    "king_of_the_ring": "Winner stays on until 1 champion remains 🥊",
+    "zombie_infection": "Last uninfected ball wins 🧟",
+    "hold_the_crown": "Hold the crown for 7 seconds to win 👑",
 }
 STAGE_LABELS: dict[str, str] = {
     "play_in": "Play-In", "qualifier_1": "Qualifier 1", "qualifier_2": "Qualifier 2", "grand_final": "Grand Final",

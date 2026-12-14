@@ -15,11 +15,11 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
     {
         "round": 1,
         "key": "royal_gauntlet",
-        "title": "ROUND 1 • 20-BALL ROYAL GAUNTLET",
+        "title": "ROUND 1 • 10-BALL ROYAL GAUNTLET",
         "arenas": ("crusher_gauntlet", "ramp_descent", "pachinko_drop"),
         "goal": "reach_finish",
         "heroes_in": 10,
-        "dummies_in": 10,
+        "dummies_in": 0,  # v7: crash dummies removed (heroes only)
         "heroes_advance": 6,
     },
     {
@@ -29,7 +29,7 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
         "arenas": ("rotating_disc", "sumo_pool_pit"),
         "goal": "last_one_standing",
         "heroes_in": 6,
-        "dummies_in": 4,
+        "dummies_in": 0,
         "heroes_advance": 3,
     },
     {
@@ -39,7 +39,7 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
         "arenas": ("crumbling_bridge", "narrow_bridge"),
         "goal": "reach_finish",
         "heroes_in": 3,
-        "dummies_in": 6,
+        "dummies_in": 0,
         "heroes_advance": 1,
     },
 )
@@ -75,6 +75,16 @@ ARENAS: dict[str, str] = {
     "bumper_ring": TOP,
 }
 
+LEGACY_GOALS: tuple[str, ...] = (
+    "reach_finish",
+    "last_one_standing",
+    "collect_items",
+    "hold_a_zone",
+    "push_others_out",
+    "survive_timer",
+    "hot_potato_bomb",
+)
+
 GOALS: dict[str, str] = {
     "reach_finish": SIDE,
     "last_one_standing": BOTH,
@@ -83,6 +93,10 @@ GOALS: dict[str, str] = {
     "push_others_out": TOP,
     "survive_timer": BOTH,
     "hot_potato_bomb": BOTH,
+    # v7 gameplay formats
+    "king_of_the_ring": TOP,
+    "zombie_infection": TOP,
+    "hold_the_crown": TOP,
 }
 
 HAZARDS: dict[str, str] = {
@@ -116,6 +130,9 @@ GOAL_ARENA_EXCLUDE = {
     "collect_items": {"rotating_disc", "sumo_pool_pit"},
     "hold_a_zone": {"rotating_disc", "sumo_pool_pit"},
     "survive_timer": {"rotating_disc", "sumo_pool_pit"},
+    "king_of_the_ring": set(ARENAS),
+    "zombie_infection": {"rotating_disc", "sumo_pool_pit", "hex_tile_drop"},
+    "hold_the_crown": {"rotating_disc", "sumo_pool_pit", "hex_tile_drop"},
 }
 ARENA_HAZARD_EXCLUDE = {
     "collapse_tower": {"lava_floor", "rolling_boulders", "falling_floor_tiles"},

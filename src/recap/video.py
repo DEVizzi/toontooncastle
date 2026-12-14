@@ -62,7 +62,9 @@ MEDALS = [(255, 204, 64), (205, 212, 226), (214, 138, 72)]
 LUCKY, BANGERS, FREDOKA, COMIC = "LuckiestGuy-Regular.ttf", "Bangers-Regular.ttf", "Fredoka.ttf", "ComicNeue-Bold.ttf"
 GOAL_LABELS = {"reach_finish": "FIRST TO THE FINISH", "last_one_standing": "LAST BALL STANDING",
                "collect_items": "CROWN RUSH", "hold_a_zone": "KING OF THE HILL", "push_others_out": "SHOVE 'EM OUT",
-               "survive_timer": "SURVIVE THE CLOCK", "hot_potato_bomb": "HOT POTATO BOMB"}
+               "survive_timer": "SURVIVE THE CLOCK", "hot_potato_bomb": "HOT POTATO BOMB",
+               "king_of_the_ring": "KING OF THE RING", "zombie_infection": "ZOMBIE INFECTION",
+               "hold_the_crown": "HOLD THE CROWN"}
 STAGE_LABELS = {"play_in": "PLAY-IN", "qualifier_1": "QUALIFIER 1", "qualifier_2": "QUALIFIER 2",
                 "grand_final": "GRAND FINAL"}
 CHAOS_LABELS = {"betrayal": "THE BETRAYAL", "elimination": "THE OOPSIE", "crush_hit": "THE PANCAKING",

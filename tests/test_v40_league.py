@@ -40,18 +40,17 @@ class TestV40LeagueAndOverhaul(unittest.TestCase):
             stage = league.stage_for_race(r_before)
 
             if stage == "league":
-                # v5.1: Season 1 = 10 heroes + 4 dummies; Season 2+ = 12 (two rookies) + 2 dummies
-                exp = (10, 4, False) if s_before == 1 else (12, 2, False)
+                # v7: heroes only (crash dummies removed) — Season 1 = 10 heroes; Season 2+ = 12 heroes
+                exp = (10, 0, False) if s_before == 1 else (12, 0, False)
                 self.assertEqual((len(heroes), len(extras), is_final), exp)
             elif stage == "play_in":
-                self.assertEqual((len(heroes), len(extras), is_final), (7, 4, False))
+                self.assertEqual((len(heroes), len(extras), is_final), (7, 0, False))
             elif stage == "qualifier_1":
-                self.assertEqual((len(heroes), len(extras), is_final), (2, 6, False))
+                self.assertEqual((len(heroes), len(extras), is_final), (2, 0, False))
             elif stage == "qualifier_2":
-                self.assertEqual((len(heroes), len(extras), is_final), (3, 6, False))
+                self.assertEqual((len(heroes), len(extras), is_final), (3, 0, False))
             elif stage == "grand_final":
-                self.assertEqual((len(heroes), len(extras), is_final), (3, 6, True))
-                self.assertTrue(all(ex.golden for ex in extras))
+                self.assertEqual((len(heroes), len(extras), is_final), (3, 0, True))
 
             # Construct synthetic trace outcome from real cast keys
             order = [h.key for h in heroes]

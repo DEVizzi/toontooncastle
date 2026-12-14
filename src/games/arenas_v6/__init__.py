@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import importlib
 
-GROUP_MODULES = ("side_a", "side_b", "fixed", "top_a", "top_b")
+GROUP_MODULES = ("side_a", "side_b", "fixed", "top_a", "top_b", "v7_modes")
 
 for _m in GROUP_MODULES:
     try:
