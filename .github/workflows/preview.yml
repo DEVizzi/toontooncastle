@@ -19,6 +19,8 @@ jobs:
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,3 +48,13 @@ jobs:
           name: preview-renders
           path: output/*
           retention-days: 2
+      - name: Send preview video to Telegram
+        if: ${{ env.TG_TOKEN != '' }}
+        run: |
+          for f in output/*.mp4; do
+            [ -f "$f" ] || continue
+            curl -sS --fail -F chat_id="$TG_CHAT" -F supports_streaming=true \
+              -F caption="ToonToonCastle preview • ${GITHUB_REF_NAME} @ ${GITHUB_SHA::7} • $(basename "$f")" \
+              -F video=@"$f" "https://api.telegram.org/bot${TG_TOKEN}/sendVideo" > /dev/null
+            echo "sent $f"
+          done

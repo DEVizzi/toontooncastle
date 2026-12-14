@@ -68,8 +68,17 @@ def plan_shots(ep: Episode, teaser_f: int | None = None) -> list[Shot]:
         end_f = min(tr.n_frames - 1, pre + int(round((end_t + 0.25) * FPS)))
     winner = tr.meta.get("winner")
     shots: list[Shot] = []
-    for f in range(pre):
-        shots.append(Shot(f, "cold", f / FPS))
+    finale = bool(tr.meta.get("recipe", {}).get("finale"))
+    if teaser_f is not None and not finale and pre > 0:
+        # v7 hook: frame 1 is mid-action — a 0.8x flash-forward of the race's most packed collision moment
+        # (replaces the static gate lineup). Same length as the pre-roll so audio/narration timing is unchanged.
+        span = pre * 0.8
+        a = max(float(pre), min(teaser_f - span * 0.7, end_f - span))
+        for f in range(pre):
+            shots.append(Shot(min(float(tr.n_frames - 1), a + span * f / pre), "cold", f / FPS))
+    else:
+        for f in range(pre):
+            shots.append(Shot(f, "cold", f / FPS))
     hitstops = {pre + int(e.t * FPS) for e in tr.events
                 if (e.kind == "elimination" and e.data.get("hero")) or (e.kind == "impact" and e.data.get("hero_pair")
                                                                        and e.data.get("impulse", 0) > 1600)}
@@ -196,7 +205,7 @@ class Renderer:
         c = self._monotonic_alive[min(max(0, fi), len(self._monotonic_alive) - 1)]
         if segment == "cold":
             self._running_min_alive = len(self.tr.keys)
-            return len(self.tr.keys)
+            return c if fi >= self.pre else len(self.tr.keys)
         if segment == "play":
             self._running_min_alive = min(self._running_min_alive, c)
             return self._running_min_alive
@@ -2088,12 +2097,18 @@ class Renderer:
         return None
 
     def _draw_cold_hook_banner(self, seg_t: float) -> None:
-        """P1.1: Crisp <= 1.5s instant-action viewer hook overlay ('PICK YOUR FIGHTER!' or 'WHO SURVIVES?')."""
+        """v7: <= 1.5s question hook over the mid-action flash-forward ('ONLY ONE ESCAPES!' etc.)."""
         goal = str(self.meta.get("recipe", {}).get("goal") or "reach_finish")
-        text = "WHO SURVIVES?" if (self.tr.mode == "TOP_DOWN" or goal in ("last_one_standing", "survive_timer", "hot_potato_bomb")) else "PICK YOUR FIGHTER!"
-        fav = self.meta.get("recipe", {}).get("favour")
-        if fav and fav in (self.meta.get("heroes") or []) and fav in HERO_BY_KEY:
-            text = f"BUILT FOR {HERO_BY_KEY[fav].name.upper()}!"
+        hooks = {
+            "reach_finish": "ONLY ONE ESCAPES!",
+            "last_one_standing": "ONLY ONE SURVIVES!",
+            "push_others_out": "ONLY ONE STAYS ON!",
+            "survive_timer": "WHO MAKES IT OUT?",
+            "hot_potato_bomb": "WHO GETS BLOWN UP?",
+            "hold_a_zone": "ONLY ONE OWNS THE ZONE!",
+            "collect_items": "WHO GRABS IT ALL?",
+        }
+        text = hooks.get(goal, "ONLY ONE SURVIVES!")
         k_in = min(1.0, seg_t / 0.14)
         k_out = 1.0 if seg_t < TIMELINE.cold_open_s - 0.22 else max(0.0, (TIMELINE.cold_open_s - seg_t) / 0.22)
         alpha = int(255 * min(k_in, k_out))
@@ -2144,7 +2159,7 @@ class Renderer:
         self.world_rect = crop_rect
         try:
             self.frame.set_clip(crop_rect)
-            self.draw_world(cam, fi, t_anim, 0.0 if shot.segment == "cold" else play_t)
+            self.draw_world(cam, fi, t_anim, 0.0 if (shot.segment == "cold" and fi < self.pre) else play_t)
             self.frame.set_clip(crop_rect)
             self.draw_contestants(cam, tf if slow else fi, t_anim, ranks=ranks, show_tags=active_seg)
             if shot.segment == "replay":
@@ -2191,14 +2206,14 @@ class Renderer:
         ranks = self._ranks(hud_fi)
         slow = shot.segment in ("cold", "replay")
         self.frame.set_clip(None)
-        self.draw_world(cam, fi, t_anim, 0.0 if shot.segment == "cold" else play_t)
+        self.draw_world(cam, fi, t_anim, 0.0 if (shot.segment == "cold" and fi < self.pre) else play_t)
         self.frame.set_clip(self.world_rect)
         self.draw_contestants(cam, tf if slow else fi, t_anim, ranks=ranks,
                               show_tags=shot.segment in ("play", "replay"))
         # P0.1: Trigger confetti particle burst immediately throughout the 1.5s 0.3x slow-motion finish sequence!
         if shot.segment == "replay":
             effects.draw_confetti(self.frame, shot.seg_t, 5, self.world_rect)
-        if shot.segment == "cold" and not self.finale:
+        if shot.segment == "cold" and not self.finale and tf < self.pre:
             self._draw_spotlights(cam, fi, shot.seg_t)
         if shot.segment in ("play", "replay", "cold"):
             self.draw_juice(cam, eff_play_t, t_anim, popups=False)

@@ -53,9 +53,9 @@ layout:
 
 cast:
   spotlight_heroes: 10          # v3.0: all 10 heroes every episode
-  extras_range: [3, 5]          # crash dummies
+  extras_range: [0, 0]          # v7: crash dummies removed
   mega_heroes: 10
-  mega_extras: 5
+  mega_extras: 0
   extra_radius: 20
 
 physics:

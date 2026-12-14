@@ -15,11 +15,11 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
     {
         "round": 1,
         "key": "royal_gauntlet",
-        "title": "ROUND 1 • 20-BALL ROYAL GAUNTLET",
+        "title": "ROUND 1 • 10-BALL ROYAL GAUNTLET",
         "arenas": ("crusher_gauntlet", "ramp_descent", "pachinko_drop"),
         "goal": "reach_finish",
         "heroes_in": 10,
-        "dummies_in": 10,
+        "dummies_in": 0,  # v7: crash dummies removed (heroes only)
         "heroes_advance": 6,
     },
     {
@@ -29,7 +29,7 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
         "arenas": ("rotating_disc", "sumo_pool_pit"),
         "goal": "last_one_standing",
         "heroes_in": 6,
-        "dummies_in": 4,
+        "dummies_in": 0,
         "heroes_advance": 3,
     },
     {
@@ -39,7 +39,7 @@ WIDESCREEN_FINALE_ROUNDS: tuple[dict[str, Any], ...] = (
         "arenas": ("crumbling_bridge", "narrow_bridge"),
         "goal": "reach_finish",
         "heroes_in": 3,
-        "dummies_in": 6,
+        "dummies_in": 0,
         "heroes_advance": 1,
     },
 )
