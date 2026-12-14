@@ -1608,11 +1608,59 @@ class Renderer:
 
     def _draw_elemental_cues(self, cam: Cam, fi: int, idx: int, hero, sx: float, sy: float, vx: float, vy: float,
                              ang: float, face: float, grounded: bool, t_anim: float) -> None:
-        """v3.2: Distinct elemental trails & contact cues (Dash frost afterimages, Glitch 3-frame RGB split,
-        Magneto electric grip sparks, Grumble slope grip ticks)."""
+        """v7: Universal tapered speed ribbons + distinct elemental trails & contact cues (Dash frost afterimages,
+        Glitch 3-frame RGB split, Magneto electric grip sparks, Grumble slope grip ticks)."""
         z = cam.zoom
         spd = math.hypot(vx, vy)
         top = self.tr.mode == "TOP_DOWN"
+        # Universal tapered color-matched speed ribbon for fast-moving heroes (Dash uses its icy afterimages)
+        if hero.key != "dash" and spd > 215 and fi >= 2:
+            pts = [(sx, sy)]
+            px_prev, py_prev = sx, sy
+            jump_cap = 140.0 * z
+            for step in range(1, 6):
+                pf = fi - step
+                if pf < 0 or not (self.tr.flags[pf][idx] & T.ALIVE):
+                    break
+                wx, wy = float(self.tr.frames[pf][idx][0]), float(self.tr.frames[pf][idx][1])
+                psx, psy = cam.to_screen(wx, wy)
+                if math.hypot(psx - px_prev, psy - py_prev) > jump_cap:
+                    break
+                pts.append((psx, psy))
+                px_prev, py_prev = psx, psy
+            if len(pts) >= 3:
+                br = hero.radius * z
+                xs = [p[0] for p in pts]
+                ys = [p[1] for p in pts]
+                pad = int(br + 6)
+                bx0, by0 = int(min(xs)) - pad, int(min(ys)) - pad
+                bw, bh = max(8, int(max(xs)) - bx0 + pad), max(8, int(max(ys)) - by0 + pad)
+                if bw <= 600 and bh <= 600:
+                    rs = pygame.Surface((bw, bh), pygame.SRCALPHA)
+                    if hero.key == "glitch":
+                        g_ph, _ = self._glitch_state(fi)
+                        t_col = balls.GLITCH_CRIMSON if g_ph == "LEAD" else balls.GLITCH_CYAN
+                    elif hero.key == "floater":
+                        t_col = (140, 220, 255)
+                    else:
+                        rc = balls.rgb(hero.colour)
+                        t_col = (min(255, int(rc[0] * 0.65 + 90)), min(255, int(rc[1] * 0.65 + 90)),
+                                 min(255, int(rc[2] * 0.65 + 90)))
+                    spd_k = min(1.0, (spd - 215.0) / 260.0)
+                    n_seg = len(pts) - 1
+                    for j in range(n_seg - 1, -1, -1):
+                        frac = 1.0 - (j / max(1, n_seg))
+                        al = int(105 * spd_k * (frac ** 1.35))
+                        if al < 8:
+                            continue
+                        rw = max(2, int(br * (0.22 + 0.62 * frac)))
+                        a = (pts[j][0] - bx0, pts[j][1] - by0)
+                        b = (pts[j + 1][0] - bx0, pts[j + 1][1] - by0)
+                        pygame.draw.line(rs, (*t_col, al), a, b, rw)
+                        pygame.draw.circle(rs, (*t_col, al), a, rw * 0.5)
+                        if spd > 360 and j < 3:
+                            pygame.draw.line(rs, (255, 255, 255, int(al * 0.72)), a, b, max(1, rw // 3))
+                    self.frame.blit(rs, (bx0, by0))
         if hero.key == "dash" and spd > 195:
             # Crisp cyan frost/speed puck afterimage trail from recent trace frames + icy streak lines
             for step, al in ((3, 42), (2, 78), (1, 120)):
@@ -1705,11 +1753,20 @@ class Renderer:
                 alpha = int(255 * (1 - 0.4 * sq))
                 if hero is None:
                     ex = "scared"
-            if top and alive:
-                scenery.shadow(self.frame, (sx, sy), balls.body_radius(hero, extra) * z)
+            br = balls.body_radius(hero, extra) * z
             play_t = (fi - self.pre) / FPS
-            heavy = any(0.0 <= play_t - ht <= 0.22 for ht in self.splat_wins.get(k, ()))
+            splat_hits = self.splat_wins.get(k, ())
+            heavy = any(0.0 <= play_t - ht <= 0.22 for ht in splat_hits)
+            hit_age = min((play_t - ht for ht in splat_hits if 0.0 <= play_t - ht <= 0.10), default=99.0)
+            hit_flash = max(0.0, 1.0 - hit_age / 0.10) if hit_age < 0.10 else 0.0
             grounded = not bool(f & T.AIRBORNE)
+            if alive:
+                if top:
+                    balls.draw_shadow(self.frame, (sx, sy + br * 0.88), br * 1.15, br * 0.44, alpha=88)
+                elif grounded:
+                    balls.draw_shadow(self.frame, (sx, sy + br * 0.94), br * 1.05, br * 0.30, alpha=92)
+                else:
+                    balls.draw_shadow(self.frame, (sx + 5 * z, sy + 8 * z), br * 0.94, br * 0.94, alpha=38)
             over_drop = (not top) and (not grounded) and (vy > 420 or (hero is None and ex == "scared"))
             pose = balls.pose_for(falling, vy, over_drop, heavy, False)
             look = (max(-1.0, min(1.0, vx / 300)), max(-1.0, min(1.0, vy / 300)))
@@ -1719,10 +1776,15 @@ class Renderer:
             balls.draw_ball(self.frame, hero, extra, (sx, sy), ang, face, (vx, vy), w, ex, pose, t_anim + i * 0.37, z,
                             squash=sq if alive else 0.0, scale=scale, alpha=alpha,
                             phase=g_phase if (hero and hero.key == "glitch") else "",
-                            look=look)
+                            look=look, hit_flash=hit_flash)
             screen[k] = (sx, sy)
+            is_leader = bool(alive and hero is not None and ranks and ranks.get(k) == 1
+                             and not (f & T.HAS_BOMB) and not falling)
+            if is_leader:
+                balls.draw_leader_crown(self.frame, sx, sy - br - 5 * z, z, t_anim)
             if alive and hero is not None:
-                pills.append((hero, sx, sy - hero.radius * z - 16, bool(f & T.FAN_FAV)))
+                pill_off = (34 * z + 10) if is_leader else 16
+                pills.append((hero, sx, sy - hero.radius * z - pill_off, bool(f & T.FAN_FAV)))
             z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
             if alive and self.meta["recipe"].get("goal") == "collect_items":
                 cnt = int((z_cur.get("scores") or {}).get(k, 0))
