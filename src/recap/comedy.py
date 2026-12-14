@@ -106,6 +106,9 @@ GOAL_QUIPS: dict[str, str] = {
     "collect_items": "Grab the most crowns. Greed is good.",
     "survive_timer": "Just survive the clock. The bar is on the floor.",
     "push_others_out": "Shove everyone out. Very on brand.",
+    "king_of_the_ring": "One-on-one bouts until somebody runs the entire gauntlet.",
+    "zombie_infection": "One zombie turns into nine. Run faster.",
+    "hold_the_crown": "Hold the shiny crown while nine jealous balls hunt you down.",
 }
 STAGE_INTROS: dict[str, str] = {
     "play_in": "The Play-In. Seven hopefuls, one playoff seat, zero chill.",

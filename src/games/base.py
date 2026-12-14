@@ -75,6 +75,16 @@ ARENAS: dict[str, str] = {
     "bumper_ring": TOP,
 }
 
+LEGACY_GOALS: tuple[str, ...] = (
+    "reach_finish",
+    "last_one_standing",
+    "collect_items",
+    "hold_a_zone",
+    "push_others_out",
+    "survive_timer",
+    "hot_potato_bomb",
+)
+
 GOALS: dict[str, str] = {
     "reach_finish": SIDE,
     "last_one_standing": BOTH,
@@ -83,6 +93,10 @@ GOALS: dict[str, str] = {
     "push_others_out": TOP,
     "survive_timer": BOTH,
     "hot_potato_bomb": BOTH,
+    # v7 gameplay formats
+    "king_of_the_ring": TOP,
+    "zombie_infection": TOP,
+    "hold_the_crown": TOP,
 }
 
 HAZARDS: dict[str, str] = {
@@ -116,6 +130,9 @@ GOAL_ARENA_EXCLUDE = {
     "collect_items": {"rotating_disc", "sumo_pool_pit"},
     "hold_a_zone": {"rotating_disc", "sumo_pool_pit"},
     "survive_timer": {"rotating_disc", "sumo_pool_pit"},
+    "king_of_the_ring": set(ARENAS),
+    "zombie_infection": {"rotating_disc", "sumo_pool_pit", "hex_tile_drop"},
+    "hold_the_crown": {"rotating_disc", "sumo_pool_pit", "hex_tile_drop"},
 }
 ARENA_HAZARD_EXCLUDE = {
     "collapse_tower": {"lava_floor", "rolling_boulders", "falling_floor_tiles"},

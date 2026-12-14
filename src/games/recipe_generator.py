@@ -16,6 +16,7 @@ from src.games.base import (
     GOALS,
     HAZARDS,
     INCOMPATIBLE,
+    LEGACY_GOALS,
     SHOWCASE_ARENAS,
     SIDE,
     TOP,
@@ -59,9 +60,39 @@ def all_arena_modes() -> dict[str, str]:
     return {**ARENAS, **{k: v["mode"] for k, v in _v6_info().items()}}
 
 
-def goals_for(arena: str, mode: str) -> list[str]:
+# v7 per-episode scenario rotation: distinct visual & gameplay families so consecutive episodes never feel alike.
+SCENARIO_ORDER: tuple[str, ...] = (
+    "ladder_duel",
+    "cage_arcade",
+    "party_gameshow",
+    "top_brawl",
+    "vertical_climb",
+    "water_course",
+    "side_course",
+)
+SCENARIO_FAMILIES: dict[str, tuple[str, ...]] = {
+    "ladder_duel": ("king_of_the_ring",),
+    "cage_arcade": ("rotating_cage", "plinko_cashout", "pinball_pit", "needle_drop", "wall_rush"),
+    "party_gameshow": ("zombie_outbreak", "crown_colosseum", "red_light", "glass_bridge", "color_floor", "knock_doors"),
+    "top_brawl": ("giant_ball_brawl", "gravity_wells", "spotlight_panic", "whirlpool_drain", "tilt_table",
+                  "rotating_disc", "sumo_pool_pit", "hex_tile_drop", "bumper_ring", "maze_corridors"),
+    "vertical_climb": ("inferno_ascent", "collapse_tower", "tiered_tower", "pachinko_drop"),
+    "water_course": ("big_bubble", "spinning_logs", "lily_pads", "raft_rapids"),
+    "side_course": ("sweeper_circuit", "swing_canyon", "clockwork_cogs", "crusher_gauntlet", "crumbling_bridge",
+                    "conveyor_chaos", "seesaw_gauntlet", "bouncy_pad_field", "narrow_bridge", "ramp_descent",
+                    "pit_platforms", "flat_track"),
+}
+ARENA_TO_FAMILY: dict[str, str] = {a: fam for fam, arenas in SCENARIO_FAMILIES.items() for a in arenas}
+
+
+def scenario_family(arena: str) -> str:
+    return ARENA_TO_FAMILY.get(arena, "side_course")
+
+
+def goals_for(arena: str, mode: str, day: int | None = None) -> list[str]:
     if arena in ARENAS:
-        return [g for g, m in GOALS.items() if fits(m, mode) and arena not in GOAL_ARENA_EXCLUDE.get(g, set())]
+        allowed = LEGACY_GOALS if (day is not None and day < v6_from_day()) else tuple(GOALS.keys())
+        return [g for g in allowed if fits(GOALS[g], mode) and arena not in GOAL_ARENA_EXCLUDE.get(g, set())]
     info = _v6_info().get(arena, {})
     return [g for g in info.get("goals", ()) if g in GOALS and fits(GOALS[g], mode)]
 
@@ -162,15 +193,17 @@ def _violations(r: Recipe, hist: list[dict], day: int, lock_theme: bool = False,
 
 def _sample(rng: random.Random, mode: str, weights: dict | None, seed: int, season_theme: str | None = None,
             hist: list[dict] | None = None, day: int = 0, smart: bool = False,
-            pool: dict[str, str] | None = None) -> Recipe:
+            pool: dict[str, str] | None = None, allowed_arenas: set[str] | None = None) -> Recipe:
     w = weights or {}
     hist = hist or []
     incomp = {tuple(sorted(p)) for p in INCOMPATIBLE}
-    arenas = [a for a, m in (pool or ARENAS).items() if m == mode]
+    arenas = [a for a, m in (pool or ARENAS).items() if m == mode and (allowed_arenas is None or a in allowed_arenas)]
+    if not arenas:
+        arenas = [a for a, m in (pool or ARENAS).items() if m == mode]
 
     if smart:
         same_mode = [h for h in hist if h["mode"] == mode]
-        p_arena = len(arenas)
+        p_arena = len([a for a, m in (pool or ARENAS).items() if m == mode])
         recent_a = (
             {h["arena"] for h in hist if h["day"] > day - 5}
             | {h["arena"] for h in hist[-4:]}
@@ -183,7 +216,7 @@ def _sample(rng: random.Random, mode: str, weights: dict | None, seed: int, seas
         for a in arenas:
             if a in recent_a:
                 continue
-            for g in goals_for(a, mode):
+            for g in goals_for(a, mode, day=day):
                 if g == last_g or freq_g.get(g, 0) >= 2:
                     continue
                 t_opts: list[str | None] = [None] + twists_for(a, mode)
@@ -194,15 +227,16 @@ def _sample(rng: random.Random, mode: str, weights: dict | None, seed: int, seas
             arena, goal, twist = rng.choice(valid_triples)
         else:
             arena = rng.choice(arenas)
-            goal = rng.choice(goals_for(arena, mode))
+            goal = rng.choice(goals_for(arena, mode, day=day))
             twist = None
     else:
         v6 = _v6_info() if any(a not in ARENAS for a in arenas) else {}
-        a_weights = [w.get("arena", {}).get(a, 1.8 if a in SHOWCASE_ARENAS else
+        legacy_boost = 1.8 if day < v6_from_day() else 1.0
+        a_weights = [w.get("arena", {}).get(a, legacy_boost if a in SHOWCASE_ARENAS else
                                            (V6_LOW_WEIGHT.get(a, v6[a]["weight"]) if a in v6 else 1.0))
                      for a in arenas]
         arena = rng.choices(arenas, a_weights)[0]
-        goals = goals_for(arena, mode)
+        goals = goals_for(arena, mode, day=day)
         goal = rng.choices(goals, [w.get("goal", {}).get(g, 1.0) for g in goals])[0]
         twists = twists_for(arena, mode)
         twist = rng.choice([None] + twists)
@@ -272,27 +306,56 @@ def generate(history: list[dict], day: int, seed: int, weights: dict | None = No
         if len(last_modes) == 2 and last_modes[0] == last_modes[1] == chosen_mode:
             chosen_mode = TOP if chosen_mode == SIDE else SIDE
 
+    # v7 per-episode scenario rotation (active from v6_from_day; keeps day < v6_from_day deterministic for legacy backfill)
+    rot_arenas: set[str] | None = None
+    fresh_arenas: set[str] | None = None
+    rot_modes: list[str] = []
+    if day >= v6_from_day() and arena is None:
+        recent_fams = {scenario_family(h["arena"]) for h in (history or [])[-3:]}
+        start_i = (len(history or []) + max(0, int(day))) % len(SCENARIO_ORDER)
+        ordered = SCENARIO_ORDER[start_i:] + SCENARIO_ORDER[:start_i]
+        for fam in ordered:
+            if fam in recent_fams:
+                continue
+            cands = {a for a in SCENARIO_FAMILIES[fam] if a in pool and (mode is None or pool[a] == mode)}
+            if cands:
+                rot_arenas = cands
+                rot_modes = sorted({pool[a] for a in cands})
+                break
+        fresh = {a for a in pool if scenario_family(a) not in recent_fams and (mode is None or pool[a] == mode)}
+        if fresh:
+            fresh_arenas = fresh
+
     relaxed: list[int] = []
     for relax_level in range(4):
         ignore = {6, 5, 4} if relax_level == 3 else {6, 5} if relax_level == 2 else {6} if relax_level == 1 else set()
         for attempt in range(MAX_ATTEMPTS):
             smart = attempt >= 12
-            cur_mode = chosen_mode if explicit_mode else (
-                chosen_mode if attempt < 120 else (SIDE if attempt % 2 == 0 else TOP)
-            )
+            allowed = None
+            if relax_level == 0 and rot_arenas and attempt < 28:
+                allowed = rot_arenas
+                cur_mode = mode if mode else rot_modes[attempt % len(rot_modes)]
+            elif relax_level == 0 and fresh_arenas and attempt < 90:
+                allowed = fresh_arenas
+                fmodes = sorted({pool[a] for a in fresh_arenas})
+                cur_mode = mode if mode else fmodes[attempt % len(fmodes)]
+            else:
+                cur_mode = chosen_mode if explicit_mode else (
+                    chosen_mode if attempt < 120 else (SIDE if attempt % 2 == 0 else TOP)
+                )
             r = _sample(rng, cur_mode, weights, seed, season_theme=season_theme, hist=history, day=day, smart=smart,
-                        pool=pool)
+                        pool=pool, allowed_arenas=allowed)
             if arena:
                 r.arena = arena
                 r.mode = all_arena_modes()[arena]
-                valid_goals = goals_for(arena, r.mode)
+                valid_goals = goals_for(arena, r.mode, day=day)
                 if r.goal not in valid_goals and valid_goals:
                     r.goal = rng.choice(valid_goals)
                 ok_hz = set(hazards_allowed(arena, r.mode))
                 r.hazards = [h for h in r.hazards if h in ok_hz]
                 if r.twist and r.twist not in twists_for(arena, r.mode):
                     r.twist = None
-            if goal and (goal in goals_for(r.arena, r.mode) or r.arena in ARENAS):
+            if goal and (goal in goals_for(r.arena, r.mode, day=day) or r.arena in ARENAS):
                 r.goal = goal
             if r.arena == "rotating_disc" and not ({"slippery_ice", "sticky_mud"} & set(r.hazards)):
                 # v4.2: always show peeling outer-ring ice/mud patches on the Rotating Disc

@@ -153,12 +153,15 @@ class Renderer:
                            if e.kind == "lead_change" or (e.kind == "elimination" and e.data.get("by_hero"))]
         self.world_rect = pygame.Rect(0, LAYOUT["viewport"][0], W, H - LAYOUT["viewport"][0])
         self.splat_wins: dict[str, list[float]] = {}
+        self.power_wins: dict[str, list[float]] = {}
         for e in self.tr.events:
             if e.kind == "impact" and e.data.get("impulse", 0) > 450:
                 for a in e.actors:
                     self.splat_wins.setdefault(a, []).append(e.t)
             elif e.kind == "elimination" and e.data.get("by_hero") and len(e.actors) > 1:
                 self.splat_wins.setdefault(e.actors[0], []).append(e.t)
+            elif e.kind == "trait" and e.data.get("power") and e.actors:
+                self.power_wins.setdefault(e.actors[0], []).append(e.t)
         self._lowest_slab_y = 0.0
         self._void = self._build_void() if self.tr.mode == "TOP_DOWN" else None
         self.biome = "day"
@@ -1754,11 +1757,16 @@ class Renderer:
                 if hero is None:
                     ex = "scared"
             br = balls.body_radius(hero, extra) * z
+            z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+            infected_set = set(z_cur.get("infected") or ())
+            crown_holder = z_cur.get("crown_holder")
             play_t = (fi - self.pre) / FPS
             splat_hits = self.splat_wins.get(k, ())
             heavy = any(0.0 <= play_t - ht <= 0.22 for ht in splat_hits)
             hit_age = min((play_t - ht for ht in splat_hits if 0.0 <= play_t - ht <= 0.10), default=99.0)
             hit_flash = max(0.0, 1.0 - hit_age / 0.10) if hit_age < 0.10 else 0.0
+            pwr_age = min((play_t - pt for pt in self.power_wins.get(k, ()) if 0.0 <= play_t - pt <= 0.45), default=99.0)
+            power_glow = max(0.0, 1.0 - pwr_age / 0.45) if pwr_age < 0.45 else 0.0
             grounded = not bool(f & T.AIRBORNE)
             if alive:
                 if top:
@@ -1776,30 +1784,49 @@ class Renderer:
             balls.draw_ball(self.frame, hero, extra, (sx, sy), ang, face, (vx, vy), w, ex, pose, t_anim + i * 0.37, z,
                             squash=sq if alive else 0.0, scale=scale, alpha=alpha,
                             phase=g_phase if (hero and hero.key == "glitch") else "",
-                            look=look, hit_flash=hit_flash)
+                            look=look, hit_flash=hit_flash,
+                            infected=(alive and k in infected_set), power_glow=power_glow)
             screen[k] = (sx, sy)
-            is_leader = bool(alive and hero is not None and ranks and ranks.get(k) == 1
-                             and not (f & T.HAS_BOMB) and not falling)
+            has_crown = bool(alive and k == crown_holder)
+            if has_crown:
+                # Radiant golden Crown Holder ring + live progress arc toward winning!
+                cr_need = float(z_cur.get("crown_need") or 7.0)
+                cr_held = float((z_cur.get("scores") or {}).get(k, 0.0))
+                cr_frac = max(0.0, min(1.0, cr_held / max(0.1, cr_need)))
+                ring_r = int(br + 11 * z)
+                pygame.draw.circle(self.frame, (255, 214, 48), (int(sx), int(sy)), ring_r, max(2, int(3 * z)))
+                if cr_frac > 0.01:
+                    arc_rect = pygame.Rect(int(sx - ring_r - 3), int(sy - ring_r - 3), (ring_r + 3) * 2, (ring_r + 3) * 2)
+                    pygame.draw.arc(self.frame, (255, 248, 165), arc_rect, math.pi / 2, math.pi / 2 + 2 * math.pi * cr_frac, max(4, int(6 * z)))
+            is_leader = bool(alive and hero is not None and not (f & T.HAS_BOMB) and not falling and (
+                has_crown or (crown_holder is None and ranks and ranks.get(k) == 1 and k not in infected_set)
+            ))
             if is_leader:
-                balls.draw_leader_crown(self.frame, sx, sy - br - 5 * z, z, t_anim)
+                balls.draw_leader_crown(self.frame, sx, sy - br - 5 * z, z * (1.2 if has_crown else 1.0), t_anim)
             if alive and hero is not None:
-                pill_off = (34 * z + 10) if is_leader else 16
+                pill_off = (36 * z + 10) if is_leader else 16
                 pills.append((hero, sx, sy - hero.radius * z - pill_off, bool(f & T.FAN_FAV)))
-            z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
             if alive and self.meta["recipe"].get("goal") == "collect_items":
                 cnt = int((z_cur.get("scores") or {}).get(k, 0))
                 if cnt > 0:
-                    br = balls.body_radius(hero, extra) * z
                     bx_i, by_i = sx + br * 0.72, sy - br * 0.72
                     pygame.draw.circle(self.frame, BLACK, (int(bx_i), int(by_i)), 16)
                     pygame.draw.circle(self.frame, (255, 210, 36), (int(bx_i), int(by_i)), 13)
                     ct = hud.outlined(f"{cnt}", 20, fill=WHITE_, width=3)
                     self.frame.blit(ct, ct.get_rect(center=(int(bx_i), int(by_i))))
             if f & T.HAS_BOMB:
-                rad_b = balls.body_radius(hero, extra) * z
+                rad_b = br
                 pygame.draw.circle(self.frame, (255, 52, 52), (int(sx), int(sy)),
                                    int(rad_b + 8 + 4 * abs(math.sin(t_anim * 12))), 4)
                 self._bomb(sx, sy - rad_b - 12, t_anim, z_cur.get("bomb_timer"))
+        # Loose crown pickup rendering when hold_the_crown runs on any arena other than crown_colosseum
+        z_end = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+        if (not falling_only and z_end.get("crown_holder") is None and z_end.get("crown_pos")
+                and self.meta["recipe"].get("arena") != "crown_colosseum"):
+            cpx, cpy = z_end["crown_pos"]
+            csx, csy = cam.to_screen(cpx, cpy)
+            pygame.draw.circle(self.frame, (255, 214, 48), (int(csx), int(csy)), int((28 + 8 * math.sin(t_anim * 10)) * z), max(2, int(4 * z)))
+            balls.draw_leader_crown(self.frame, csx, csy + 10 * z, z * 1.4, t_anim)
         if show_tags and not falling_only:
             self._pills(pills, ranks or {}, screen, fi)
 
@@ -2090,7 +2117,10 @@ class Renderer:
     # ------------------------------------------------------------------ frame & Commentator Host state
     def _ranks(self, fi: int) -> dict[str, int]:
         rows, flags = self.tr.frames[fi], self.tr.flags[fi]
-        scores = self.tr.zones[min(fi, len(self.tr.zones) - 1)].get("scores") or {}
+        z_cur = self.tr.zones[min(fi, len(self.tr.zones) - 1)]
+        scores = z_cur.get("scores") or {}
+        infected_set = set(z_cur.get("infected") or ())
+        kotr_active = {z_cur.get("kotr_champ"), z_cur.get("kotr_chal")} - {None}
         alive_heroes = [i for i in range(len(self.tr.keys)) if (flags[i] & T.ALIVE) and self.tr.keys[i] in HERO_BY_KEY]
 
         def tie(i: int) -> float:
@@ -2100,7 +2130,13 @@ class Renderer:
                 return float(-rows[i, 1])
             return float(-rows[i, 0])
 
-        alive_heroes.sort(key=lambda i: (bool(flags[i] & T.HAS_BOMB), -float(scores.get(self.tr.keys[i], 0.0)), tie(i)))
+        alive_heroes.sort(key=lambda i: (
+            bool(flags[i] & T.HAS_BOMB),
+            self.tr.keys[i] in infected_set,
+            bool(kotr_active and self.tr.keys[i] not in kotr_active),
+            -float(scores.get(self.tr.keys[i], 0.0)),
+            tie(i),
+        ))
         w = self.meta.get("winner")
         if w and w in HERO_BY_KEY and flags[self.tr.index(w)] & T.WINNER:
             alive_heroes.sort(key=lambda i: self.tr.keys[i] != w)
@@ -2161,6 +2197,7 @@ class Renderer:
     def _draw_cold_hook_banner(self, seg_t: float) -> None:
         """v7: <= 1.5s question hook over the mid-action flash-forward ('ONLY ONE ESCAPES!' etc.)."""
         goal = str(self.meta.get("recipe", {}).get("goal") or "reach_finish")
+        arena = str(self.meta.get("recipe", {}).get("arena") or "")
         hooks = {
             "reach_finish": "ONLY ONE ESCAPES!",
             "last_one_standing": "ONLY ONE SURVIVES!",
@@ -2169,8 +2206,11 @@ class Renderer:
             "hot_potato_bomb": "WHO GETS BLOWN UP?",
             "hold_a_zone": "ONLY ONE OWNS THE ZONE!",
             "collect_items": "WHO GRABS IT ALL?",
+            "king_of_the_ring": "WHO RUNS THE GAUNTLET?",
+            "zombie_infection": "WHO SURVIVES THE ZOMBIES?",
+            "hold_the_crown": "WHO KEEPS THE CROWN?",
         }
-        text = hooks.get(goal, "ONLY ONE SURVIVES!")
+        text = "WHO ESCAPES THE CAGE?" if arena == "rotating_cage" else hooks.get(goal, "ONLY ONE SURVIVES!")
         k_in = min(1.0, seg_t / 0.14)
         k_out = 1.0 if seg_t < TIMELINE.cold_open_s - 0.22 else max(0.0, (TIMELINE.cold_open_s - seg_t) / 0.22)
         alpha = int(255 * min(k_in, k_out))
@@ -2495,9 +2535,23 @@ class Renderer:
             rem = float(zone.get("bomb_timer", 0.0))
             label = f"HOT POTATO  {rem:.1f}S"
             accent = (255, 68, 68) if rem < 1.8 else (255, 148, 48)
+        elif goal == "king_of_the_ring":
+            bout = int(zone.get("kotr_bout", 1))
+            tot_b = int(zone.get("kotr_total", 9))
+            label = f"1V1 LADDER • BOUT {bout}/{tot_b}"
+            accent = (255, 196, 48)
+        elif goal == "zombie_infection":
+            surv = int(zone.get("survivors", 10))
+            tot_z = int(zone.get("zombie_total", 10))
+            label = f"ZOMBIE SURVIVORS: {surv}/{tot_z}"
+            accent = (92, 255, 96) if surv > 2 else (255, 72, 88)
+        elif goal == "hold_the_crown":
+            need = float(zone.get("crown_need") or 7.0)
+            label = f"HOLD THE CROWN  {top_val:.1f}/{need:.1f}S" if top_hero else "GRAB THE CROWN!"
+            accent = (255, 214, 48)
 
         txt = hud.outlined(label, 24, fill=WHITE_, width=3)
-        extra_icon = 36 if top_hero and goal in ("collect_items", "hold_a_zone", "push_others_out") else 0
+        extra_icon = 36 if top_hero and goal in ("collect_items", "hold_a_zone", "push_others_out", "hold_the_crown") else 0
         w = min(560, txt.get_width() + 62 + extra_icon)
         h = 42
         box = pygame.Rect(0, 0, w, h)
@@ -2514,8 +2568,13 @@ class Renderer:
                     col_f = BLACK if (r_i + c_i) % 2 else WHITE_
                     pygame.draw.rect(self.frame, col_f, (icx - 10 + c_i * 10, icy - 10 + r_i * 10, 10, 10))
             pygame.draw.rect(self.frame, accent, (icx - 10, icy - 10, 20, 20), 2)
-        elif goal in ("last_one_standing", "collect_items"):
+        elif goal in ("last_one_standing", "collect_items", "hold_the_crown", "king_of_the_ring"):
             hud._crown_badge(self.frame, icx, icy + 2, 24)
+        elif goal == "zombie_infection":
+            pygame.draw.circle(self.frame, BLACK, (icx, icy), 12)
+            pygame.draw.circle(self.frame, (96, 255, 86), (icx, icy), 9)
+            pygame.draw.circle(self.frame, BLACK, (icx - 3, icy - 1), 2)
+            pygame.draw.circle(self.frame, BLACK, (icx + 3, icy - 1), 2)
         elif goal == "survive_timer":
             hud._draw_hourglass_icon(self.frame, icx, icy, 11)
         elif goal == "hold_a_zone":

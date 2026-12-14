@@ -248,22 +248,28 @@ def track(trace: T.Trace, screen_w: float | None = None, screen_cy: float | None
         act: list[int] = []
         if top:
             z0 = trace.zones[f]
-            ring_scale = float(z0.get("ring_r", r0)) / max(1.0, r0)
-            ek = z0.get("edge_k", 1.0) * z0.get("shrink", 1.0) * ring_scale
-            tz = base_zoom * min(top_zmax, max(1.0, 1.0 / max(ek, 1e-3)))
-            if 1 <= len(everyone) <= 3:
-                # P1.4: Automated Final-3 dynamic zoom (1.4x-1.6x+) centered on remaining characters' bounding box
-                sx_ = np.array([float(rows[i, 0]) for i in everyone])
-                sy_ = np.array([float(rows[i, 1]) for i in everyone])
-                bx = float(0.5 * (sx_.min() + sx_.max()))
-                by = float(0.5 * (sy_.min() + sy_.max()))
-                lim = 135.0 * max(0.35, ek)
-                tx = max(-lim, min(lim, bx))
-                ty = max(-lim, min(lim, by))
-                f3_floor = min(base_zoom * 2.02, max(1.42, base_zoom * 1.50))
-                tz = min(base_zoom * 2.02, max(tz, f3_floor))
-            else:
+            if z0.get("kotr_r"):
+                kr = float(z0["kotr_r"])
                 tx, ty = 0.0, 0.0
+                tz = min(1.85, base_zoom * max(1.18, min(1.62, 295.0 / max(140.0, kr))))
+            else:
+                ring_scale = float(z0.get("ring_r", r0)) / max(1.0, r0)
+                ek = z0.get("edge_k", 1.0) * z0.get("shrink", 1.0) * ring_scale
+                tz = base_zoom * min(top_zmax, max(1.0, 1.0 / max(ek, 1e-3)))
+                in_ring = [i for i in everyone if abs(float(rows[i, 0])) < 3000.0 and abs(float(rows[i, 1])) < 3000.0]
+                if 1 <= len(in_ring) <= 3:
+                    # P1.4: Automated Final-3 dynamic zoom (1.4x-1.6x+) centered on remaining characters' bounding box
+                    sx_ = np.array([float(rows[i, 0]) for i in in_ring])
+                    sy_ = np.array([float(rows[i, 1]) for i in in_ring])
+                    bx = float(0.5 * (sx_.min() + sx_.max()))
+                    by = float(0.5 * (sy_.min() + sy_.max()))
+                    lim = 135.0 * max(0.35, ek)
+                    tx = max(-lim, min(lim, bx))
+                    ty = max(-lim, min(lim, by))
+                    f3_floor = min(base_zoom * 2.02, max(1.42, base_zoom * 1.50))
+                    tz = min(base_zoom * 2.02, max(tz, f3_floor))
+                else:
+                    tx, ty = 0.0, 0.0
         elif vert_tower:
             alive = [i for i in heroes if flags[i] & T.ALIVE] or everyone
             if not alive:

@@ -58,6 +58,35 @@ def shade(c, k: float) -> tuple[int, int, int]:
     return tuple(max(0, min(255, int(v * k))) for v in c)  # type: ignore[return-value]
 
 
+def _ink_color(base: tuple[int, int, int], key: str) -> tuple[int, int, int]:
+    """Deep saturated colored ink outline (Nintendo/Supercell style instead of flat black)."""
+    if key in ("glitch", "juggernaut", "dummy", "dummy_gold"):
+        return (18, 22, 32)
+    r, g, b = base
+    if min(r, g, b) >= 210:  # Floater white beach ball -> deep royal slate ink
+        return (28, 42, 68)
+    return (max(10, int(r * 0.20)), max(10, int(g * 0.16)), max(14, int(b * 0.22)))
+
+
+HERO_IRIS: dict[str, tuple[int, int, int]] = {
+    "bonk": (185, 62, 12),
+    "pip": (195, 118, 8),
+    "boing": (215, 28, 120),
+    "sly": (18, 148, 72),
+    "grumble": (28, 92, 165),
+    "dash": (0, 162, 218),
+    "magneto": (122, 52, 182),
+    "floater": (48, 152, 228),
+    "juggernaut": (235, 92, 28),
+    "zap": (218, 142, 12),
+    "goo": (36, 158, 48),
+    "frosty": (42, 158, 224),
+    "blaze": (232, 62, 18),
+    "shadow": (148, 48, 228),
+    "comet": (188, 98, 48),
+}
+
+
 def _mix(a: tuple[int, int, int], b: tuple[int, int, int], k: float) -> tuple[int, int, int]:
     return (
         int(a[0] + (b[0] - a[0]) * k),
@@ -218,57 +247,68 @@ def _shade_layers(rad_bucket: int, material: str, base: tuple[int, int, int]) ->
         sp_a = np.clip(sp_a + a_new * (1.0 - sp_a / 255.0), 0.0, 255.0)
 
     if material == "glossy":
-        # Soft broad dome lift + crisp lacquered primary gloss + tight upper-left glint
-        _add_light(ndoth ** 4.5, (255, 255, 255), 52.0)
-        gloss = np.clip((ndoth ** 22 - 0.22) / 0.55, 0.0, 1.0)
-        _add_light(gloss, (255, 255, 255), 205.0)
-        glint = np.exp(-((nx + 0.44) ** 2 + (ny + 0.44) ** 2) / 0.014)
-        _add_light(glint, (255, 255, 255), 225.0)
-        _add_light(rim, rim_col, 145.0)
-        _add_light(top_rim, (255, 255, 255), 115.0)
-    elif material == "jelly":
-        # Translucent subsurface inner glow on lower-right + wet bubble specular
-        sub = np.exp(-((nx - 0.16) ** 2 + (ny - 0.20) ** 2) / 0.24) * np.clip(1.0 - rad * 0.85, 0.0, 1.0)
-        _add_light(sub, _mix(base, (255, 245, 255), 0.72), 135.0)
-        gloss = np.clip((ndoth ** 30 - 0.18) / 0.55, 0.0, 1.0)
-        _add_light(gloss, (255, 255, 255), 220.0)
-        glint = np.exp(-((nx + 0.45) ** 2 + (ny + 0.43) ** 2) / 0.012)
-        _add_light(glint, (255, 255, 255), 235.0)
-        _add_light(rim, rim_col, 155.0)
-    elif material == "metal":
-        # Brushed diagonal steel sheen band + crisp metallic specular + strong rim reflection
-        band = np.exp(-((nx * 0.72 + ny * 0.69 + 0.24) ** 2) / 0.055) * np.clip(1.08 - rad * 0.45, 0.0, 1.0)
-        _add_light(band, (238, 246, 255), 118.0)
-        band2 = np.exp(-((nx * 0.72 + ny * 0.69 - 0.34) ** 2) / 0.018) * np.clip(1.0 - rad * 0.55, 0.0, 1.0)
-        _add_light(band2, rim_col, 72.0)
-        _add_light(ndoth ** 18, (255, 255, 255), 165.0)
+        # Studio softbox window reflection (curved crescent window on upper-left) + crisp pinpoint glint + bounce rim
+        _add_light(ndoth ** 4.2, (255, 255, 255), 58.0)
+        # Curved softbox window strip along upper-left sphere curvature
+        ang_w = np.arctan2(ny, nx)
+        win_rad = np.clip((rad - 0.34) / 0.14, 0.0, 1.0) * np.clip((0.78 - rad) / 0.12, 0.0, 1.0)
+        win_arc = np.clip((0.52 - np.abs(ang_w + 2.38)) / 0.16, 0.0, 1.0)
+        softbox = (win_rad ** 1.1) * (win_arc ** 1.2)
+        _add_light(softbox, (255, 255, 255), 215.0)
+        glint = np.exp(-((nx + 0.14) ** 2 + (ny + 0.56) ** 2) / 0.011)
+        _add_light(glint, (255, 255, 255), 230.0)
         _add_light(rim, rim_col, 165.0)
-        _add_light(top_rim, (245, 250, 255), 150.0)
+        _add_light(top_rim, (255, 255, 255), 145.0)
+    elif material == "jelly":
+        # Translucent subsurface inner glow + twin studio bubble speculars
+        sub = np.exp(-((nx - 0.16) ** 2 + (ny - 0.22) ** 2) / 0.26) * np.clip(1.0 - rad * 0.80, 0.0, 1.0)
+        _add_light(sub, _mix(base, (255, 245, 255), 0.78), 155.0)
+        ang_w = np.arctan2(ny, nx)
+        win_rad = np.clip((rad - 0.36) / 0.12, 0.0, 1.0) * np.clip((0.76 - rad) / 0.10, 0.0, 1.0)
+        win_arc = np.clip((0.46 - np.abs(ang_w + 2.38)) / 0.14, 0.0, 1.0)
+        _add_light(win_rad * win_arc, (255, 255, 255), 230.0)
+        glint = np.exp(-((nx + 0.16) ** 2 + (ny + 0.54) ** 2) / 0.010)
+        _add_light(glint, (255, 255, 255), 240.0)
+        _add_light(rim, rim_col, 170.0)
+        _add_light(top_rim, (255, 255, 255), 140.0)
+    elif material == "metal":
+        # Brushed diagonal steel sheen band + secondary warm metal bounce + crisp rim reflection
+        band = np.exp(-((nx * 0.72 + ny * 0.69 + 0.26) ** 2) / 0.048) * np.clip(1.08 - rad * 0.40, 0.0, 1.0)
+        _add_light(band, (242, 248, 255), 142.0)
+        band2 = np.exp(-((nx * 0.72 + ny * 0.69 - 0.34) ** 2) / 0.016) * np.clip(1.0 - rad * 0.50, 0.0, 1.0)
+        _add_light(band2, rim_col, 92.0)
+        _add_light(ndoth ** 16, (255, 255, 255), 185.0)
+        _add_light(rim, rim_col, 180.0)
+        _add_light(top_rim, (248, 252, 255), 175.0)
     elif material == "ice":
-        # Inner icy luminescence + crisp frosty rim + faceted specular
-        core = np.exp(-(nx * nx + ny * ny) / 0.38)
-        _add_light(core, (210, 252, 255), 78.0)
-        gloss = np.clip((ndoth ** 18 - 0.16) / 0.55, 0.0, 1.0)
-        _add_light(gloss, (255, 255, 255), 215.0)
-        _add_light(rim, (200, 252, 255), 175.0)
-        _add_light(top_rim, (255, 255, 255), 175.0)
+        # Inner icy luminescence + crisp frosty rim + faceted specular diamond
+        core = np.exp(-(nx * nx + ny * ny) / 0.36)
+        _add_light(core, (215, 253, 255), 95.0)
+        gloss = np.clip((ndoth ** 16 - 0.14) / 0.50, 0.0, 1.0)
+        _add_light(gloss, (255, 255, 255), 230.0)
+        _add_light(rim, (205, 253, 255), 190.0)
+        _add_light(top_rim, (255, 255, 255), 195.0)
     elif material == "vinyl":
-        # Inflated glossy beach ball: wide soft sheen + tight dot + clean bounce rim
-        _add_light(ndoth ** 7.5, (255, 255, 255), 130.0)
-        glint = np.exp(-((nx + 0.40) ** 2 + (ny + 0.42) ** 2) / 0.016)
-        _add_light(glint, (255, 255, 255), 205.0)
-        _add_light(rim, (255, 255, 255), 125.0)
+        # Inflated glossy beach ball: curved softbox window + wide vinyl wrap + clean bounce rim
+        _add_light(ndoth ** 6.8, (255, 255, 255), 135.0)
+        ang_w = np.arctan2(ny, nx)
+        win_rad = np.clip((rad - 0.38) / 0.14, 0.0, 1.0) * np.clip((0.76 - rad) / 0.12, 0.0, 1.0)
+        win_arc = np.clip((0.44 - np.abs(ang_w + 2.38)) / 0.14, 0.0, 1.0)
+        _add_light(win_rad * win_arc, (255, 255, 255), 205.0)
+        _add_light(rim, (255, 255, 255), 145.0)
     elif material == "neon":
-        # Emissive CRT glass orb: glowing colored inner edge + crisp glass arc
-        neon_ring = np.clip((rad - 0.64) / 0.30, 0.0, 1.0) ** 1.4
-        _add_light(neon_ring, base, 175.0)
-        gloss = np.clip((ndoth ** 20 - 0.20) / 0.55, 0.0, 1.0)
-        _add_light(gloss, (255, 255, 255), 195.0)
-        glint = np.exp(-((nx + 0.44) ** 2 + (ny + 0.44) ** 2) / 0.013)
-        _add_light(glint, (255, 255, 255), 220.0)
+        # Emissive CRT glass orb: glowing colored inner edge + crisp glass window reflection
+        neon_ring = np.clip((rad - 0.62) / 0.32, 0.0, 1.0) ** 1.35
+        _add_light(neon_ring, base, 195.0)
+        ang_w = np.arctan2(ny, nx)
+        win_rad = np.clip((rad - 0.36) / 0.14, 0.0, 1.0) * np.clip((0.76 - rad) / 0.12, 0.0, 1.0)
+        win_arc = np.clip((0.46 - np.abs(ang_w + 2.38)) / 0.15, 0.0, 1.0)
+        _add_light(win_rad * win_arc, (255, 255, 255), 215.0)
+        glint = np.exp(-((nx + 0.16) ** 2 + (ny + 0.54) ** 2) / 0.012)
+        _add_light(glint, (255, 255, 255), 225.0)
     else:  # matte (Grumble velcro / Shadow / dummy)
-        _add_light(np.clip(ndotl, 0.0, 1.0) ** 2.6, (255, 255, 255), 62.0)
-        _add_light(rim, rim_col, 95.0)
+        _add_light(np.clip(ndotl, 0.0, 1.0) ** 2.4, (255, 255, 255), 72.0)
+        _add_light(rim, rim_col, 118.0)
 
     sp_rgba[..., 0] = np.clip(sp_r, 0, 255).astype(np.uint8)
     sp_rgba[..., 1] = np.clip(sp_g, 0, 255).astype(np.uint8)
@@ -381,12 +421,16 @@ def _pattern(s: pygame.Surface, key: str, cx: float, cy: float, r: float, th: fl
         for j in (-1, 0, 1):
             p = _rot(cx, cy, r * 0.52, th + math.pi / 2 + j * 0.34)
             _star(s, p, r * 0.11, col=(255, 128, 0), outline=False)
-    elif key == "boing":  # translucent superball: glowing core + 3 layered swirl bands
-        pygame.draw.circle(s, (255, 145, 205, 120), (cx, cy), r * 0.48)
+    elif key == "boing":  # translucent superball: glowing inner bubbles + 3 layered swirl bands
+        pygame.draw.circle(s, (255, 145, 205, 130), (cx, cy), r * 0.50)
         for k in range(3):
             pts = [_rot(cx, cy, r * (0.14 + 0.84 * u / 12), th + k * 2 * math.pi / 3 + u * 0.30) for u in range(13)]
             _round_lines(s, (220, 26, 126), pts, max(3, int(r * 0.17)))
-            _round_lines(s, (255, 188, 226), pts, max(2, int(r * 0.09)))
+            _round_lines(s, (255, 198, 232), pts, max(2, int(r * 0.09)))
+        for k, (dist_k, rad_k) in enumerate(((0.42, 0.085), (0.62, 0.065), (0.34, 0.055))):
+            bp = _rot(cx, cy, r * dist_k, th * 0.7 + k * 2.15 + 0.5)
+            pygame.draw.circle(s, (255, 232, 246, 175), bp, r * rad_k)
+            pygame.draw.circle(s, (255, 255, 255, 235), (bp[0] - r * rad_k * 0.25, bp[1] - r * rad_k * 0.25), max(1.5, r * rad_k * 0.35))
     elif key == "sly":  # billiard ball: crisp ivory stripe + gold trim + cue disc
         hw = r * 0.35
         ca, sa = math.cos(th), math.sin(th)
@@ -417,19 +461,20 @@ def _pattern(s: pygame.Surface, key: str, cx: float, cy: float, r: float, th: fl
             pygame.draw.line(s, (140, 245, 255), a, b, max(3, int(r * 0.11)))
             pygame.draw.line(s, (235, 255, 255), a, b, max(1, int(r * 0.045)))
         pygame.draw.ellipse(s, (215, 254, 255), (cx - r * 0.92, cy - r * 0.52, r * 1.84, r * 1.04), max(2, int(r * 0.07)))
-    elif key == "magneto":  # machined anodized hex plate + recessed rivets + electric glint
+    elif key == "magneto":  # machined anodized hex plate + N/S polarity accents + recessed rivets + electric glint
         outer_bevel = _poly_pts(cx, cy, "hexagon", r * 0.88, r * 0.88, th)
         if outer_bevel:
-            pygame.draw.polygon(s, (186, 132, 224), outer_bevel, max(2, int(r * 0.07)))
+            pygame.draw.polygon(s, (192, 138, 234), outer_bevel, max(2, int(r * 0.07)))
         inner = _poly_pts(cx, cy, "hexagon", r * 0.60, r * 0.60, th)
         if inner:
             pygame.draw.polygon(s, (124, 68, 158), inner)
             pygame.draw.polygon(s, (62, 24, 92), inner, max(3, int(r * 0.07)))
         for i in range(6):
             p = _rot(cx, cy, r * 0.80, th + i * math.pi / 3 + math.pi / 6)
-            br = r * 0.085
+            br = r * 0.088
             pygame.draw.circle(s, (54, 22, 82), p, br)
-            pygame.draw.circle(s, (226, 232, 248), (p[0] - br * 0.12, p[1] - br * 0.12), br * 0.72)
+            bolt_col = (255, 78, 92) if i in (0, 1) else ((72, 198, 255) if i in (3, 4) else (228, 236, 252))
+            pygame.draw.circle(s, bolt_col, (p[0] - br * 0.12, p[1] - br * 0.12), br * 0.72)
         if int(t * 6) % 5 == 0:
             p = _rot(cx, cy, r * 0.72, th + 1.0)
             gl = r * 0.18
@@ -585,7 +630,7 @@ def _draw_clipped_lid(s: pygame.Surface, c: tuple[float, float], er: float, fa: 
 def draw_face(s: pygame.Surface, cx: float, cy: float, r: float, fa: float, expression: str, style: str,
               look=(0.0, 0.0), t: float = 0.0, force_grin: bool = False, dummy: bool = False,
               falling: bool = False, key: str = "", base_col: tuple[int, int, int] = (255, 122, 0),
-              phase: str = "") -> None:
+              phase: str = "", infected: bool = False) -> None:
     """Expressive face rotated by fa (radians). Crisp at 2x supersampling and readable at every size."""
     ca, sa = math.cos(fa), math.sin(fa)
 
@@ -641,6 +686,23 @@ def draw_face(s: pygame.Surface, cx: float, cy: float, r: float, fa: float, expr
             mc = P(0, my + r * 0.02)
             pygame.draw.circle(s, BLACK, mc, max(3, int(r * 0.13)) + eye_outline)
             pygame.draw.circle(s, (80, 20, 30), mc, max(2, int(r * 0.11)))
+        return
+
+    # Zombie infection glowing bio-eyes & snarling zigzag grin!
+    if infected and not dummy:
+        for sx in (-1, 1):
+            c = P(sx * ex, ey)
+            pygame.draw.circle(s, (18, 48, 16), c, er * 1.18 + eye_outline)
+            pygame.draw.circle(s, (186, 255, 42), c, er * 1.12)
+            pr = er * 0.42
+            px = c[0] + look[0] * er * 0.32
+            py = c[1] + look[1] * er * 0.32
+            pygame.draw.circle(s, (22, 46, 12), (px, py), pr)
+            pygame.draw.circle(s, (245, 255, 195), (px - pr * 0.30, py - pr * 0.30), max(1.5, pr * 0.34))
+            _round_line(s, (18, 44, 14), P(sx * (ex + er), ey - er * 1.35), P(sx * (ex - er * 0.6), ey - er * 0.8), lw)
+        my = r * 0.38
+        zig = [P(-r * 0.30 + i * r * 0.15, my + (r * 0.08 if i % 2 else -r * 0.06)) for i in range(5)]
+        _round_lines(s, (18, 44, 14), zig, lw + 1)
         return
 
     # Special CRT glowing face for Glitch (dark body needs luminous neon eyes & mouth!)
@@ -727,21 +789,24 @@ def draw_face(s: pygame.Surface, cx: float, cy: float, r: float, fa: float, expr
             else:
                 big = 1.24 if expression == "scared" else 1.0
                 rr = er * big
+                # Subtle upper sclera depth tint + soft face shadow under eye
+                pygame.draw.circle(s, (0, 0, 0, 42), (c[0], c[1] + max(2.0, r * 0.045)), rr + eye_outline)
                 pygame.draw.circle(s, BLACK, c, rr + eye_outline)
                 pygame.draw.circle(s, WHITE, c, rr)
-                # Subtle upper sclera depth tint
                 top_sh = P(sx * ex, ey - rr * 0.12)
-                pygame.draw.circle(s, (226, 234, 246), top_sh, rr * 0.92)
+                pygame.draw.circle(s, (222, 232, 248), top_sh, rr * 0.92)
                 pygame.draw.circle(s, WHITE, P(sx * ex, ey + rr * 0.08), rr * 0.86)
-                # Pupil looking toward velocity
-                pr = rr * (0.34 if expression == "scared" else 0.52)
-                px = c[0] + look[0] * rr * 0.36
-                py = c[1] + look[1] * rr * 0.36
-                pygame.draw.circle(s, (16, 18, 28), (px, py), pr)
-                # Glossy white pupil catchlight + micro secondary sparkle (brings face to life!)
-                pygame.draw.circle(s, WHITE, (px - pr * 0.32, py - pr * 0.32), max(1.5, pr * 0.36))
-                if pr >= 5:
-                    pygame.draw.circle(s, (235, 248, 255), (px + pr * 0.28, py + pr * 0.30), max(1.0, pr * 0.16))
+                # Colored iris + deep pupil + glossy catchlight + lower iris bounce crescent (Pixar/Kirby life!)
+                pr = rr * (0.36 if expression == "scared" else 0.56)
+                px = c[0] + look[0] * rr * 0.34
+                py = c[1] + look[1] * rr * 0.34
+                iris_col = HERO_IRIS.get(key, (36, 52, 88))
+                pygame.draw.circle(s, iris_col, (px, py), pr)
+                pygame.draw.circle(s, (12, 14, 24), (px, py), pr * 0.72)
+                # Warm luminous lower-right iris bounce crescent
+                pygame.draw.circle(s, _mix(iris_col, WHITE, 0.55), (px + pr * 0.24, py + pr * 0.28), max(1.2, pr * 0.24))
+                # Crisp glossy white upper-left catchlight
+                pygame.draw.circle(s, WHITE, (px - pr * 0.32, py - pr * 0.32), max(1.8, pr * 0.36))
                 # Clipped curved eyelids for smug / chill personalities
                 if style == "smug" and expression == "neutral":
                     _draw_clipped_lid(s, c, rr, fa, lid_col, cover=0.45)
@@ -892,7 +957,8 @@ def _blit_clipped(dst: pygame.Surface, layer: pygame.Surface, mask: pygame.Surfa
 def draw_ball(frame: pygame.Surface, hero: Hero | None, extra: Extra | None, pos, angle_deg: float, face_deg: float,
               vel, angvel: float, expression: str, pose: str, t: float, zoom: float, squash: float = 0.0,
               scale: float = 1.0, alpha: int = 255, force_grin: bool = False, phase: str = "", look=(0.0, 0.0),
-              tint: tuple[int, int, int] | None = None, hit_flash: float = 0.0) -> None:
+              tint: tuple[int, int, int] | None = None, hit_flash: float = 0.0,
+              infected: bool = False, power_glow: float = 0.0) -> None:
     is_gold_dummy = bool(hero is None and extra is not None and getattr(extra, "golden", False))
     if hero is not None:
         from src.characters.personality import ALWAYS_GRUMPY, expression_for
@@ -925,17 +991,39 @@ def draw_ball(frame: pygame.Surface, hero: Hero | None, extra: Extra | None, pos
         return
 
     base = rgb(hero.colour) if hero else ((255, 212, 48) if is_gold_dummy else (216, 220, 226))
+    if infected:
+        base = _mix(base, (72, 232, 64), 0.72)
     material = MATERIAL_BY_KEY.get(key, "glossy")
     neon = GLITCH_CRIMSON if phase == "LEAD" else GLITCH_CYAN
-    if hero and hero.key == "glitch":
+    ink = _ink_color(base, key)
+    if infected:
+        ink = (18, 58, 16)
+        pulse_r = w2 * (1.22 + 0.07 * math.sin(t * 10.0))
+        pygame.draw.circle(s, (72, 255, 64, 72), (cx, cy), pulse_r)
+        pygame.draw.circle(s, (152, 255, 64, 175), (cx, cy), w2 * 1.14, max(3, int(3.0 * zoom * SS)))
+    if power_glow > 0.02:
+        pg_col = neon if key == "glitch" else _mix(base, WHITE, 0.45)
+        pg_r = w2 * (1.12 + 0.34 * (1.0 - power_glow))
+        pygame.draw.circle(s, (*pg_col, int(195 * power_glow)), (cx, cy), pg_r, max(3, int(4.5 * zoom * SS)))
+    if hero and hero.key == "glitch" and not infected:
         base = (16, 17, 24)
         # Soft layered plasma halo around Glitch
         pygame.draw.circle(s, (*neon, 48), (cx, cy), w2 * 1.32)
         pygame.draw.circle(s, (*neon, 95), (cx, cy), w2 * 1.18)
 
-    # 1) Bold dark cartoon ink outline + base fill
+    # 1) Deep saturated colored ink outline + iconic silhouette accents (Grumble velcro tufts) + base fill
     out_w = OUTLINE * max(0.68, min(1.35, zoom)) * SS
-    _silhouette(s, cx, cy, shape, w2, h2, th, BLACK, grow=out_w)
+    if key == "grumble":
+        for k_t in range(12):
+            ta = th + k_t * math.pi / 6
+            tp = _rot(cx, cy, w2 * 0.96, ta)
+            pygame.draw.circle(s, ink, tp, w2 * 0.16 + out_w * 0.55)
+    _silhouette(s, cx, cy, shape, w2, h2, th, ink, grow=out_w)
+    if key == "grumble":
+        for k_t in range(12):
+            ta = th + k_t * math.pi / 6
+            tp = _rot(cx, cy, w2 * 0.96, ta)
+            pygame.draw.circle(s, shade(base, 0.88), tp, w2 * 0.14)
     _silhouette(s, cx, cy, shape, w2, h2, th, base)
 
     # Exact silhouette clipping mask at 2x
@@ -948,25 +1036,25 @@ def draw_ball(frame: pygame.Surface, hero: Hero | None, extra: Extra | None, pos
     pat.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MIN)
     s.blit(pat, (0, 0))
 
-    # 3) Cached 3D spherical shading (hue-shifted shadow + rim bounce + material specular)
-    shade_base = neon if key == "glitch" else base
+    # 3) Cached 3D spherical shading (studio softbox reflection + hue-shifted shadow + rim bounce + material finish)
+    shade_base = neon if (key == "glitch" and not infected) else base
     rad_bucket = max(12, int(round(r2 / 4.0)) * 4)
-    sh_layer, sp_layer = _shade_layers(rad_bucket, material, shade_base)
+    sh_layer, sp_layer = _shade_layers(rad_bucket, "jelly" if infected else material, shade_base)
     shade_target = (max(8, int(w2 * 2.08)), max(8, int(h2 * 2.08))) if shape == "oval" else (max(8, int(r2 * 2.10)), max(8, int(r2 * 2.10)))
     _blit_clipped(s, sh_layer, mask, (cx, cy), shade_target)
     _blit_clipped(s, sp_layer, mask, (cx, cy), shade_target)
 
     # Glitch jagged neon plasma ring over the shaded orb
-    if hero and hero.key == "glitch":
+    if hero and hero.key == "glitch" and not infected:
         pts = [_rot(cx, cy, w2 * (1.00 if i % 2 else 1.18), th + i * math.pi / 9) for i in range(18)]
         pygame.draw.polygon(s, neon, pts, max(3, int(3.4 * zoom * SS)))
 
-    # 4) Expressive 2x face
+    # 4) Expressive 2x face (colored irises, glossy catchlights, subtle blink, zombie mode)
     draw_face(
         s, cx, cy, min(w2, h2) * (1.0 if shape != "oval" else 1.15), fa, expression,
         hero.face if hero else "dot", look, t, force_grin,
         dummy=(hero is None), falling=(pose == "flail"),
-        key=key, base_col=base, phase=phase,
+        key=key, base_col=base, phase=phase, infected=infected,
     )
 
     # 5) Crisp impact hit-flash (Smash-style 2-3 frame white flash on heavy collision)

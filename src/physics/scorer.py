@@ -72,17 +72,21 @@ def score(trace: Trace, history: dict | None = None) -> Score:
     p["forced_finish"] = settings()["scorer"]["reject_penalty"] if (true_ko and how != "last_standing") else 0
     rate = len(elims) / max(1, len(trace.keys))
     goal = trace.meta.get("recipe", {}).get("goal")
-    target_rate = 0.6 if goal not in ("reach_finish", "collect_items", "hold_a_zone") else 0.35
+    arena_k = trace.meta.get("recipe", {}).get("arena")
+    non_ko_mode = goal in ("zombie_infection", "hold_the_crown") or arena_k == "rotating_cage"
+    target_rate = 0.0 if non_ko_mode else (0.6 if goal not in ("reach_finish", "collect_items", "hold_a_zone") else 0.35)
     p["elimination_rate"] = -30 if rate < target_rate else 0
     hero_ev = sorted(e.t for e in ev if e.actors and any(a in heroes for a in e.actors)
-                     and e.kind in ("elimination", "impact", "trait", "lead_change", "teleport", "collect", "bomb_pass"))
+                     and e.kind in ("elimination", "impact", "trait", "lead_change", "teleport", "collect", "bomb_pass",
+                                    "zombie_bite", "crown_steal", "crown_grab", "kotr_bout"))
     min_ev = 1 if len(heroes) <= 3 else 2
     dull = any(sum(1 for t in hero_ev if w <= t < w + 10) < min_ev for w in range(0, max(1, int(end) - 9), 2))
     p["dull_window"] = -25 if dull else 0
     # v3.0 hard locks (owner): a named hero must win; first blood by 3.5 s; no dead 5 s stretch mid-episode
     sc = settings()["scorer"]
     p["dummy_win"] = sc["dummy_win_penalty"] if winner and winner.startswith("extra") else 0
-    first = min((e.t for e in elims), default=99.0)
+    mode_hits = [e.t for e in ev if e.kind in ("zombie_bite", "zombie_start", "crown_grab", "crown_steal", "kotr_bout")]
+    first = min([e.t for e in elims] + (mode_hits if non_ko_mode else []), default=99.0)
     fb_limit = sc["first_blood_s"] * (1.35 if len(trace.keys) <= 10 else 1.0)
     if rules.get("first_blood_s"):
         fb_limit = max(fb_limit, float(rules["first_blood_s"]))
@@ -92,10 +96,10 @@ def score(trace: Trace, history: dict | None = None) -> Score:
         # on-screen SQUASH counts as first blood, inside a 5.2 s window
         first = min([first] + crushes)
         fb_limit = max(fb_limit, sc["first_blood_s"] + 1.7)
-    p["late_first_blood"] = sc["reject_penalty"] if first > fb_limit else 0
+    p["late_first_blood"] = sc["reject_penalty"] if (not non_ko_mode and first > fb_limit) else 0
     imp_floor = sc["major_impulse"] * (0.65 if len(trace.keys) <= 10 else 1.0)
     action = sorted(
-        [e.t for e in elims] + crushes
+        [e.t for e in elims] + crushes + mode_hits
         + [e.t for e in ev if e.kind == "impact" and e.data.get("impulse", 0) >= imp_floor]
         + ([e.t for e in ev if e.kind in ("trait", "lead_change")] if len(trace.keys) <= 10 else [])
     )

@@ -28,10 +28,11 @@ class Brain:
         self.powers = PowerSystem(sim)
 
     def think(self, sim: Sim) -> None:
+        is_active = getattr(sim.arena, "is_active", None)
         for c in sim.contestants:
             c.drive = (0.0, 0.0)
             c.drive_torque = 0.0
-            if not c.alive:
+            if not c.alive or (is_active is not None and not is_active(c)):
                 continue
             c.jump_cd = max(0.0, c.jump_cd - 1 / 30)
             c.shove_cd = max(0.0, c.shove_cd - 1 / 30)
