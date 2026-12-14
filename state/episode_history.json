@@ -5587,6 +5587,89 @@
       "published": true,
       "youtube_id": "iAuIdixiJb8",
       "instagram_id": "17974181853193478"
+    },
+    {
+      "day": 21,
+      "mode": "TOP_DOWN",
+      "arena": "zombie_outbreak",
+      "goal": "zombie_infection",
+      "hazards": [],
+      "twist": "slippery_floor",
+      "theme": "royal_classic",
+      "fingerprint": "184d5a043112fdc7e89f579c21e7d053e93bf65fc650c3f782952601e61abced",
+      "season": 1,
+      "race": 21,
+      "stage": "league",
+      "winner": "glitch",
+      "line_ids": [
+        "winner:0",
+        "outro:0",
+        "twist:1",
+        "blink:0",
+        "lead:0",
+        "trait:1",
+        "filler_lead:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "2b9816245fe67b24921958a3681dce69e0d58067",
+        "seed": 23036,
+        "sim_seed": 23036043,
+        "recipe": {
+          "seed": 23036,
+          "mode": "TOP_DOWN",
+          "arena": "zombie_outbreak",
+          "goal": "zombie_infection",
+          "hazards": [],
+          "twist": "slippery_floor",
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 714059612,
+            "single_winner": true,
+            "twist_at": 9.1
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": null
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch"
+        ],
+        "extras": [],
+        "ranking": [
+          "glitch",
+          "magneto",
+          "boing",
+          "grumble",
+          "bonk",
+          "juggernaut",
+          "sly",
+          "dash",
+          "pip",
+          "floater"
+        ],
+        "winner": "glitch",
+        "resolved_at": 16.1,
+        "elims": []
+      },
+      "utc_date": "2026-12-14",
+      "ist_date": "2026-12-14",
+      "published_utc": "2026-12-14T13:00:08Z",
+      "published": true,
+      "youtube_id": "NCCSrdFP7Aw",
+      "instagram_id": "17936813274163038"
     }
   ]
 }
