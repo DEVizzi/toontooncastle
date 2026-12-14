@@ -89,6 +89,16 @@ def scenario_family(arena: str) -> str:
     return ARENA_TO_FAMILY.get(arena, "side_course")
 
 
+def scheduled_arena_for_day(day: int) -> str | None:
+    """Returns a config-pinned arena key for `day` if set in `settings.yaml:scheduled_arenas`, else None."""
+    sched = settings().get("scheduled_arenas") or {}
+    val = sched.get(int(day)) or sched.get(str(int(day)))
+    if not val:
+        return None
+    key = str(val).strip()
+    return key if key in all_arena_modes() else None
+
+
 def goals_for(arena: str, mode: str, day: int | None = None) -> list[str]:
     if arena in ARENAS:
         allowed = LEGACY_GOALS if (day is not None and day < v6_from_day()) else tuple(GOALS.keys())
@@ -306,22 +316,22 @@ def generate(history: list[dict], day: int, seed: int, weights: dict | None = No
         if len(last_modes) == 2 and last_modes[0] == last_modes[1] == chosen_mode:
             chosen_mode = TOP if chosen_mode == SIDE else SIDE
 
-    # v7 per-episode scenario rotation (active from v6_from_day; keeps day < v6_from_day deterministic for legacy backfill)
+    # v7 per-episode randomized scenario rotation (active from v6_from_day; keeps day < v6_from_day deterministic)
     rot_arenas: set[str] | None = None
     fresh_arenas: set[str] | None = None
     rot_modes: list[str] = []
     if day >= v6_from_day() and arena is None:
         recent_fams = {scenario_family(h["arena"]) for h in (history or [])[-4:]}
-        start_i = len(history or []) % len(SCENARIO_ORDER)
-        ordered = SCENARIO_ORDER[start_i:] + SCENARIO_ORDER[:start_i]
-        for fam in ordered:
+        elig_fams = []
+        for fam in SCENARIO_ORDER:
             if fam in recent_fams:
                 continue
             cands = {a for a in SCENARIO_FAMILIES[fam] if a in pool and (mode is None or pool[a] == mode)}
             if cands:
-                rot_arenas = cands
-                rot_modes = sorted({pool[a] for a in cands})
-                break
+                elig_fams.append((fam, cands))
+        if elig_fams:
+            _, rot_arenas = rng.choice(elig_fams)
+            rot_modes = sorted({pool[a] for a in rot_arenas})
         fresh = {a for a in pool if scenario_family(a) not in recent_fams and (mode is None or pool[a] == mode)}
         if fresh:
             fresh_arenas = fresh

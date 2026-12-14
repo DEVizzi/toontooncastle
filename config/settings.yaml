@@ -143,6 +143,12 @@ render:
 mode_mix: {SIDE_VIEW: 0.65, TOP_DOWN: 0.35}
 v6_from_day: 2            # first season day that draws from the 21 v6 league arenas (earlier days replay the legacy pool)
 
+# v7 pinned daily schedule by total_day (runs exact mode on these days, then randomizes across all arenas 1/day)
+scheduled_arenas:
+  21: zombie_outbreak      # Today (Dec 14): Zombie Infection
+  22: rotating_cage        # Tomorrow (Dec 15): Escape the Rotating Cage
+  23: king_of_the_ring     # Day +2 (Dec 16): King of the Ring (1v1 Ladder)
+
 scorer:
   seeds_per_batch: 8
   min_video_s: 17        # v7: punchier Shorts length (without dummies, races resolve faster)

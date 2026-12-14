@@ -190,6 +190,26 @@ def download_prerender_release(tag: str, dest_dir: Path) -> tuple[Path, Path] | 
     return mp4, meta
 
 
+def _scheduled_arena_for_day(day: int, config_path: Path | None = None) -> str | None:
+    """Stdlib-only lookup of `scheduled_arenas` in config/settings.yaml (safe before pip install)."""
+    cfg = config_path or (Path(__file__).resolve().parents[2] / "config" / "settings.yaml")
+    if not cfg.is_file():
+        return None
+    in_block = False
+    for raw in cfg.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        if not raw.startswith((" ", "\t")):
+            in_block = line.strip() == "scheduled_arenas:"
+            continue
+        if in_block:
+            m = re.match(r"^\s*(\d+)\s*:\s*([A-Za-z0-9_]+)\s*$", line)
+            if m and int(m.group(1)) == int(day):
+                return m.group(2)
+    return None
+
+
 def verify_staged_bundle(mp4: Path, state_dir: Path) -> tuple[bool, str, dict[str, Any] | None]:
     """Verifies a pre-rendered `(episode.mp4, episode.json)` bundle matches current `state/season_state.json`."""
     mp4_p = Path(mp4)
@@ -229,6 +249,17 @@ def verify_staged_bundle(mp4: Path, state_dir: Path) -> tuple[bool, str, dict[st
     staged_hash = str(pre_meta.get("state_hash") or "").strip()
     if not staged_hash or staged_hash != cur_hash:
         return False, "staged season_state.json hash mismatch (state changed since pre-render)", None
+
+    # Invalidate stale pre-render if today's total_day has a pinned scheduled arena that doesn't match
+    try:
+        st_doc = json.loads((Path(state_dir) / "season_state.json").read_text(encoding="utf-8"))
+        cur_day = int(st_doc.get("total_day") or cur_race)
+    except (OSError, ValueError, TypeError):
+        cur_day = cur_race
+    sched_arena = _scheduled_arena_for_day(cur_day)
+    staged_arena = str(hist_entry.get("arena") or "")
+    if sched_arena and staged_arena != sched_arena:
+        return False, f"staged arena {staged_arena!r} != scheduled arena {sched_arena!r} for day {cur_day}", None
 
     return True, f"verified S{cur_season} R{cur_race} ({size / 1e6:.1f} MB)", meta
 
