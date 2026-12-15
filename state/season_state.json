@@ -1,79 +1,79 @@
 {
   "season_number": 1,
-  "race_number": 22,
-  "total_day": 22,
+  "race_number": 23,
+  "total_day": 23,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
       "points": 69,
       "wins": 3,
-      "kos": 22,
-      "races": 21,
-      "rank_sum": 93
+      "kos": 23,
+      "races": 22,
+      "rank_sum": 98
     },
     "pip": {
       "points": 36,
       "wins": 2,
-      "kos": 12,
-      "races": 21,
-      "rank_sum": 130
+      "kos": 13,
+      "races": 22,
+      "rank_sum": 136
     },
     "boing": {
       "points": 39,
       "wins": 2,
-      "kos": 7,
-      "races": 21,
-      "rank_sum": 117
+      "kos": 8,
+      "races": 22,
+      "rank_sum": 127
     },
     "sly": {
       "points": 20,
       "wins": 0,
       "kos": 12,
-      "races": 21,
-      "rank_sum": 121
+      "races": 22,
+      "rank_sum": 128
     },
     "grumble": {
       "points": 32,
       "wins": 0,
-      "kos": 16,
-      "races": 21,
-      "rank_sum": 125
+      "kos": 17,
+      "races": 22,
+      "rank_sum": 129
     },
     "dash": {
-      "points": 25,
-      "wins": 2,
+      "points": 35,
+      "wins": 3,
       "kos": 6,
-      "races": 21,
-      "rank_sum": 149
+      "races": 22,
+      "rank_sum": 150
     },
     "magneto": {
-      "points": 75,
+      "points": 82,
       "wins": 5,
-      "kos": 16,
-      "races": 21,
-      "rank_sum": 85
+      "kos": 17,
+      "races": 22,
+      "rank_sum": 87
     },
     "floater": {
       "points": 36,
       "wins": 2,
       "kos": 8,
-      "races": 21,
-      "rank_sum": 112
+      "races": 22,
+      "rank_sum": 120
     },
     "juggernaut": {
       "points": 60,
       "wins": 3,
-      "kos": 29,
-      "races": 21,
-      "rank_sum": 104
+      "kos": 30,
+      "races": 22,
+      "rank_sum": 113
     },
     "glitch": {
-      "points": 26,
+      "points": 29,
       "wins": 2,
       "kos": 5,
-      "races": 21,
-      "rank_sum": 119
+      "races": 22,
+      "rank_sum": 122
     }
   },
   "playoff": {
