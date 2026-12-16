@@ -5839,6 +5839,181 @@
       "published": true,
       "youtube_id": "Hf_0uWcSzdE",
       "instagram_id": "17993406192108787"
+    },
+    {
+      "day": 23,
+      "mode": "TOP_DOWN",
+      "arena": "king_of_the_ring",
+      "goal": "king_of_the_ring",
+      "hazards": [],
+      "twist": null,
+      "theme": "royal_classic",
+      "fingerprint": "4a3f7e872ae4ed986ff17ecc610949b4c549801f1c8761d5d074b2000ca76f88",
+      "season": 1,
+      "race": 23,
+      "stage": "league",
+      "winner": "bonk",
+      "line_ids": [
+        "winner:2",
+        "outro:1",
+        "overtime:1",
+        "kill.magneto:1",
+        "drama:1",
+        "kill.juggernaut:1",
+        "kill.bonk:1",
+        "speed:0",
+        "trait:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "c3052b57456ed85312f3817c8df07e965cf62e2d",
+        "seed": 58232,
+        "sim_seed": 58232006,
+        "recipe": {
+          "seed": 58232,
+          "mode": "TOP_DOWN",
+          "arena": "king_of_the_ring",
+          "goal": "king_of_the_ring",
+          "hazards": [],
+          "twist": null,
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 1454032152,
+            "single_winner": true
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": null
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch"
+        ],
+        "extras": [],
+        "ranking": [
+          "bonk",
+          "pip",
+          "dash",
+          "juggernaut",
+          "grumble",
+          "magneto",
+          "glitch",
+          "floater",
+          "sly",
+          "boing"
+        ],
+        "winner": "bonk",
+        "resolved_at": 20.4,
+        "elims": [
+          {
+            "t": 2.3,
+            "actors": [
+              "boing",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 5.433,
+            "actors": [
+              "sly",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 7.767,
+            "actors": [
+              "floater",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 10.2,
+            "actors": [
+              "glitch",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 13.467,
+            "actors": [
+              "magneto",
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 14.6,
+            "actors": [
+              "grumble",
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 17.833,
+            "actors": [
+              "juggernaut",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 18.767,
+            "actors": [
+              "dash",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 19.833,
+            "actors": [
+              "pip",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-16",
+      "ist_date": "2026-12-16",
+      "published_utc": "2026-12-16T13:00:08Z",
+      "published": true,
+      "youtube_id": "3qbcVQIevVY",
+      "instagram_id": "17918051802591553"
     }
   ]
 }
