@@ -60,6 +60,8 @@ jobs:
       SCHEDULE_630PM: ${{ github.event_name == 'schedule' && 'true' || ((inputs.schedule_630pm_ist == true || inputs.schedule_630pm_ist == 'true') && 'true' || 'false') }}
       BACKFILL_ARGS: ${{ inputs.backfill_args || '' }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      IZAZ246_GEM_API_KEY: ${{ secrets.IZAZ246_GEM_API_KEY }}
+      DEVIZZIE_GEM_API_KEY: ${{ secrets.DEVIZZIE_GEM_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
       YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}

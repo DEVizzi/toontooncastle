@@ -53,6 +53,8 @@ jobs:
       SDL_VIDEODRIVER: dummy
       SDL_AUDIODRIVER: dummy
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      IZAZ246_GEM_API_KEY: ${{ secrets.IZAZ246_GEM_API_KEY }}
+      DEVIZZIE_GEM_API_KEY: ${{ secrets.DEVIZZIE_GEM_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

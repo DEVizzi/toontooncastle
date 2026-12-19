@@ -1000,7 +1000,13 @@ def punch_up_winners(items: list[tuple[RaceInfo, Line]], log=print) -> int:
     """Rewrites per-race winner lines with Gemini when GOOGLE_API_KEY is set and RECAP_LLM != 0. Returns #changed."""
     if not items or os.environ.get("RECAP_LLM", "1") == "0":
         return 0
-    key = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
+    key = (
+        os.environ.get("GOOGLE_API_KEY")
+        or os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("IZAZ246_GEM_API_KEY")
+        or os.environ.get("DEVIZZIE_GEM_API_KEY")
+        or ""
+    ).strip()
     if not key:
         log("  [RECAP LLM] GOOGLE_API_KEY not set -> offline comedy bank")
         return 0

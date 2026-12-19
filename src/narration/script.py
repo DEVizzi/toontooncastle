@@ -706,44 +706,51 @@ def punch_up(beats: list[Beat], league_ctx: dict | None = None, log=print) -> in
         return 0
     prompt = _prompt(beats, league_ctx)
     lines, used = None, ""
-    gkey = (os.environ.get("GOOGLE_API_KEY") or os.environ.get("GEMINI_API_KEY") or "").strip()
-    if gkey:
+    gkeys: list[str] = []
+    for _ek in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "IZAZ246_GEM_API_KEY", "DEVIZZIE_GEM_API_KEY"):
+        _ev = (os.environ.get(_ek) or "").strip()
+        if _ev and _ev not in gkeys:
+            gkeys.append(_ev)
+    if gkeys:
         base = "https://generativelanguage.googleapis.com/v1beta"
-        st, body = _gemini_http(f"{base}/models?pageSize=100", gkey, timeout=5.0)
-        cands = []
-        if st == 200:
-            for item in body.get("models", []):
-                mname = str(item.get("name", "")).replace("models/", "")
-                lm = mname.lower()
-                if "generateContent" in (item.get("supportedGenerationMethods") or []) and "flash" in lm and \
-                        all(x not in lm for x in ("tts", "image", "audio", "live", "thinking", "8b")):
-                    cands.append(mname)
-            cands.sort(key=lambda s: ("lite" not in s, "3" not in s and "latest" not in s, s))
-        else:
-            log(f"  [LLM WARNING] Gemini model list HTTP {st}")
-        for model in (cands or ["gemini-2.5-flash-lite", "gemini-2.5-flash"])[:4]:
-            cfg: dict = {"responseMimeType": "application/json", "temperature": 0.95}
-            if model.startswith(("gemini-2.5", "gemini-3")):
-                cfg["thinkingConfig"] = {"thinkingBudget": 0}
-            payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg}
-            code, body = _gemini_http(f"{base}/models/{model}:generateContent", gkey, payload, 9.0)
-            if code != 200 and "thinkingConfig" in str(body):
-                cfg.pop("thinkingConfig", None)
-                code, body = _gemini_http(f"{base}/models/{model}:generateContent", gkey, payload, 9.0)
-            if code == 200:
-                try:
-                    parts = body["candidates"][0]["content"]["parts"]
-                    lines = _parse_lines("".join(p.get("text", "") for p in parts if not p.get("thought")))
-                    used = f"gemini/{model}"
-                    if lines is not None:
-                        break
-                except Exception as exc:
-                    log(f"  [LLM WARNING] Gemini {model} parse error ({type(exc).__name__})")
+        for gkey in gkeys:
+            st, body = _gemini_http(f"{base}/models?pageSize=100", gkey, timeout=5.0)
+            cands = []
+            if st == 200:
+                for item in body.get("models", []):
+                    mname = str(item.get("name", "")).replace("models/", "")
+                    lm = mname.lower()
+                    if "generateContent" in (item.get("supportedGenerationMethods") or []) and "flash" in lm and \
+                            all(x not in lm for x in ("tts", "image", "audio", "live", "thinking", "8b")):
+                        cands.append(mname)
+                cands.sort(key=lambda s: ("lite" not in s, "3" not in s and "latest" not in s, s))
             else:
-                msg = re.sub(r"AIza[0-9A-Za-z_\-]+", "[REDACTED]", str(body.get("error", {}).get("message", body)))[:110]
-                log(f"  [LLM WARNING] Gemini {model} HTTP {code}: {msg}")
-                if code in (400, 401, 403) and "API_KEY" in msg.upper():
-                    break
+                log(f"  [LLM WARNING] Gemini model list HTTP {st}")
+            for model in (cands or ["gemini-2.5-flash-lite", "gemini-2.5-flash"])[:4]:
+                cfg: dict = {"responseMimeType": "application/json", "temperature": 0.95}
+                if model.startswith(("gemini-2.5", "gemini-3")):
+                    cfg["thinkingConfig"] = {"thinkingBudget": 0}
+                payload = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg}
+                code, body = _gemini_http(f"{base}/models/{model}:generateContent", gkey, payload, 9.0)
+                if code != 200 and "thinkingConfig" in str(body):
+                    cfg.pop("thinkingConfig", None)
+                    code, body = _gemini_http(f"{base}/models/{model}:generateContent", gkey, payload, 9.0)
+                if code == 200:
+                    try:
+                        parts = body["candidates"][0]["content"]["parts"]
+                        lines = _parse_lines("".join(p.get("text", "") for p in parts if not p.get("thought")))
+                        used = f"gemini/{model}"
+                        if lines is not None:
+                            break
+                    except Exception as exc:
+                        log(f"  [LLM WARNING] Gemini {model} parse error ({type(exc).__name__})")
+                else:
+                    msg = re.sub(r"AIza[0-9A-Za-z_\-]+", "[REDACTED]", str(body.get("error", {}).get("message", body)))[:110]
+                    log(f"  [LLM WARNING] Gemini {model} HTTP {code}: {msg}")
+                    if code in (400, 401, 403) and "API_KEY" in msg.upper():
+                        break
+            if lines is not None:
+                break
     else:
         log("  [LLM WARNING] GOOGLE_API_KEY not set")
 

@@ -37,6 +37,8 @@ jobs:
       SDL_AUDIODRIVER: dummy
       FORCE_RERENDER: ${{ github.event_name == 'workflow_dispatch' && (inputs.force_rerender == true || inputs.force_rerender == 'true') && 'true' || 'false' }}
       GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+      IZAZ246_GEM_API_KEY: ${{ secrets.IZAZ246_GEM_API_KEY }}
+      DEVIZZIE_GEM_API_KEY: ${{ secrets.DEVIZZIE_GEM_API_KEY }}
       GH_TOKEN: ${{ github.token }}
       PYTHONUNBUFFERED: "1"
     steps:
