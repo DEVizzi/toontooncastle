@@ -6014,6 +6014,121 @@
       "published": true,
       "youtube_id": "3qbcVQIevVY",
       "instagram_id": "17918051802591553"
+    },
+    {
+      "day": 24,
+      "mode": "TOP_DOWN",
+      "arena": "crown_colosseum",
+      "goal": "hold_the_crown",
+      "hazards": [],
+      "twist": null,
+      "theme": "royal_classic",
+      "fingerprint": "4c4995950f2bef3da1b8434e212b0f405b5a8f9f47252c0ce1372d68a07430f3",
+      "season": 1,
+      "race": 24,
+      "stage": "league",
+      "winner": "boing",
+      "line_ids": [
+        "winner:1",
+        "outro:2",
+        "overtime:1",
+        "kill.glitch:1",
+        "speed:1",
+        "blink:2",
+        "trait:1",
+        "filler_lead:0",
+        "filler_hero:0"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "4ca18c6e984ddd0b9d4fb1f974ae0b7ae4c68629",
+        "seed": 98635,
+        "sim_seed": 98635007,
+        "recipe": {
+          "seed": 98635,
+          "mode": "TOP_DOWN",
+          "arena": "crown_colosseum",
+          "goal": "hold_the_crown",
+          "hazards": [],
+          "twist": null,
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 1290207628,
+            "single_winner": true
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": null
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch"
+        ],
+        "extras": [],
+        "ranking": [
+          "boing",
+          "juggernaut",
+          "sly",
+          "grumble",
+          "bonk",
+          "magneto",
+          "glitch",
+          "dash",
+          "floater",
+          "pip"
+        ],
+        "winner": "boing",
+        "resolved_at": 22.0,
+        "elims": [
+          {
+            "t": 2.267,
+            "actors": [
+              "pip",
+              "sly"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 3.233,
+            "actors": [
+              "floater",
+              "glitch"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 7.0,
+            "actors": [
+              "dash",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-19",
+      "ist_date": "2026-12-19",
+      "published_utc": "2026-12-19T13:00:08Z",
+      "published": true,
+      "youtube_id": "9qakqu7rBd8",
+      "instagram_id": "18110193653203007"
     }
   ]
 }
