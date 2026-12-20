@@ -1,7 +1,7 @@
 {
   "season_number": 1,
-  "race_number": 25,
-  "total_day": 25,
+  "race_number": 26,
+  "total_day": 26,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
@@ -9,71 +9,71 @@
       "points": 79,
       "wins": 4,
       "kos": 26,
-      "races": 24,
-      "rank_sum": 104
+      "races": 25,
+      "rank_sum": 114
     },
     "pip": {
       "points": 41,
       "wins": 2,
-      "kos": 13,
-      "races": 24,
-      "rank_sum": 148
+      "kos": 14,
+      "races": 25,
+      "rank_sum": 152
     },
     "boing": {
-      "points": 49,
-      "wins": 3,
+      "points": 59,
+      "wins": 4,
       "kos": 8,
-      "races": 24,
-      "rank_sum": 138
+      "races": 25,
+      "rank_sum": 139
     },
     "sly": {
       "points": 25,
       "wins": 0,
-      "kos": 13,
-      "races": 24,
-      "rank_sum": 140
+      "kos": 14,
+      "races": 25,
+      "rank_sum": 146
     },
     "grumble": {
-      "points": 32,
+      "points": 37,
       "wins": 0,
-      "kos": 18,
-      "races": 24,
-      "rank_sum": 138
+      "kos": 19,
+      "races": 25,
+      "rank_sum": 141
     },
     "dash": {
       "points": 38,
       "wins": 3,
-      "kos": 6,
-      "races": 24,
-      "rank_sum": 161
+      "kos": 7,
+      "races": 25,
+      "rank_sum": 169
     },
     "magneto": {
       "points": 84,
       "wins": 5,
-      "kos": 22,
-      "races": 24,
-      "rank_sum": 99
+      "kos": 23,
+      "races": 25,
+      "rank_sum": 106
     },
     "floater": {
-      "points": 36,
+      "points": 41,
       "wins": 2,
       "kos": 8,
-      "races": 24,
-      "rank_sum": 137
+      "races": 25,
+      "rank_sum": 139
     },
     "juggernaut": {
       "points": 65,
       "wins": 3,
-      "kos": 31,
-      "races": 24,
-      "rank_sum": 119
+      "kos": 32,
+      "races": 25,
+      "rank_sum": 128
     },
     "glitch": {
       "points": 29,
       "wins": 2,
       "kos": 6,
-      "races": 24,
-      "rank_sum": 136
+      "races": 25,
+      "rank_sum": 141
     }
   },
   "playoff": {
