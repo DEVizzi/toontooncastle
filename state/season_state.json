@@ -1,7 +1,7 @@
 {
   "season_number": 1,
-  "race_number": 26,
-  "total_day": 26,
+  "race_number": 27,
+  "total_day": 27,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
@@ -9,75 +9,79 @@
       "points": 79,
       "wins": 4,
       "kos": 26,
-      "races": 25,
-      "rank_sum": 114
+      "races": 26,
+      "rank_sum": 124
     },
     "pip": {
       "points": 41,
       "wins": 2,
       "kos": 14,
-      "races": 25,
-      "rank_sum": 152
+      "races": 26,
+      "rank_sum": 156
     },
     "boing": {
-      "points": 59,
-      "wins": 4,
-      "kos": 8,
-      "races": 25,
-      "rank_sum": 139
+      "points": 71,
+      "wins": 5,
+      "kos": 9,
+      "races": 26,
+      "rank_sum": 140
     },
     "sly": {
       "points": 25,
       "wins": 0,
-      "kos": 14,
-      "races": 25,
-      "rank_sum": 146
+      "kos": 15,
+      "races": 26,
+      "rank_sum": 153
     },
     "grumble": {
       "points": 37,
       "wins": 0,
       "kos": 19,
-      "races": 25,
-      "rank_sum": 141
+      "races": 26,
+      "rank_sum": 150
     },
     "dash": {
       "points": 38,
       "wins": 3,
       "kos": 7,
-      "races": 25,
-      "rank_sum": 169
+      "races": 26,
+      "rank_sum": 174
     },
     "magneto": {
-      "points": 84,
+      "points": 89,
       "wins": 5,
       "kos": 23,
-      "races": 25,
-      "rank_sum": 106
+      "races": 26,
+      "rank_sum": 108
     },
     "floater": {
       "points": 41,
       "wins": 2,
-      "kos": 8,
-      "races": 25,
-      "rank_sum": 139
+      "kos": 9,
+      "races": 26,
+      "rank_sum": 145
     },
     "juggernaut": {
       "points": 65,
       "wins": 3,
       "kos": 32,
-      "races": 25,
-      "rank_sum": 128
+      "races": 26,
+      "rank_sum": 136
     },
     "glitch": {
-      "points": 29,
+      "points": 32,
       "wins": 2,
       "kos": 6,
-      "races": 25,
-      "rank_sum": 141
+      "races": 26,
+      "rank_sum": 144
     }
   },
   "playoff": {
-    "seeds": [],
+    "seeds": [
+      "magneto",
+      "bonk",
+      "boing"
+    ],
     "wildcard_winner": null,
     "q1_winner": null,
     "q1_loser": null,

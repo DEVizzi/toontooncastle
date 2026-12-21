@@ -6306,6 +6306,176 @@
       "published": true,
       "youtube_id": "1Z3xDuPj-mM",
       "instagram_id": "18124856564114914"
+    },
+    {
+      "day": 26,
+      "mode": "TOP_DOWN",
+      "arena": "maze_corridors",
+      "goal": "zombie_infection",
+      "hazards": [
+        "sticky_mud",
+        "wind_gusts"
+      ],
+      "twist": "heavy_gravity",
+      "theme": "royal_classic",
+      "fingerprint": "87dbb39cc85713503ae8170ef94a6e2f038ecfe66354ff4c072a815044097e0c",
+      "season": 1,
+      "race": 26,
+      "stage": "league",
+      "winner": "boing",
+      "line_ids": [
+        "winner:0",
+        "outro:0",
+        "overtime:0",
+        "kill.boing:1",
+        "twist:1",
+        "speed:0",
+        "blink:1",
+        "lead:1",
+        "trait:1",
+        "filler_lead:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "7a2297f412587fd8ab99f0c346d7ca0132ede218",
+        "seed": 91486,
+        "sim_seed": 91486002,
+        "recipe": {
+          "seed": 91486,
+          "mode": "TOP_DOWN",
+          "arena": "maze_corridors",
+          "goal": "zombie_infection",
+          "hazards": [
+            "sticky_mud",
+            "wind_gusts"
+          ],
+          "twist": "heavy_gravity",
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 663761113,
+            "single_winner": true,
+            "half": 408,
+            "rings": 2,
+            "twist_at": 9.6
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "bonk"
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch"
+        ],
+        "extras": [],
+        "ranking": [
+          "magneto",
+          "boing",
+          "glitch",
+          "pip",
+          "dash",
+          "floater",
+          "sly",
+          "juggernaut",
+          "grumble",
+          "bonk"
+        ],
+        "winner": "boing",
+        "resolved_at": 21.0,
+        "elims": [
+          {
+            "t": 1.633,
+            "actors": [
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 1.667,
+            "actors": [
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 1.8,
+            "actors": [
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 1.833,
+            "actors": [
+              "sly",
+              "floater"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 1.933,
+            "actors": [
+              "floater",
+              "sly"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 7.733,
+            "actors": [
+              "dash"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 13.2,
+            "actors": [
+              "pip"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 19.7,
+            "actors": [
+              "glitch",
+              "boing"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-21",
+      "ist_date": "2026-12-21",
+      "published_utc": "2026-12-21T13:00:08Z",
+      "published": true,
+      "youtube_id": "LSEu3DO99-E",
+      "instagram_id": "17975264477960766"
     }
   ]
 }
