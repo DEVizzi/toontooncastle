@@ -1,7 +1,7 @@
 {
   "season_number": 1,
-  "race_number": 27,
-  "total_day": 27,
+  "race_number": 28,
+  "total_day": 28,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
@@ -29,13 +29,13 @@
     "sly": {
       "points": 25,
       "wins": 0,
-      "kos": 15,
+      "kos": 17,
       "races": 26,
       "rank_sum": 153
     },
     "grumble": {
       "points": 37,
-      "wins": 0,
+      "wins": 1,
       "kos": 19,
       "races": 26,
       "rank_sum": 150
@@ -71,7 +71,7 @@
     "glitch": {
       "points": 32,
       "wins": 2,
-      "kos": 6,
+      "kos": 7,
       "races": 26,
       "rank_sum": 144
     }
@@ -82,7 +82,7 @@
       "bonk",
       "boing"
     ],
-    "wildcard_winner": null,
+    "wildcard_winner": "grumble",
     "q1_winner": null,
     "q1_loser": null,
     "q2_advancers": [],

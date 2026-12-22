@@ -6476,6 +6476,154 @@
       "published": true,
       "youtube_id": "LSEu3DO99-E",
       "instagram_id": "17975264477960766"
+    },
+    {
+      "day": 27,
+      "mode": "SIDE_VIEW",
+      "arena": "crusher_gauntlet",
+      "goal": "survive_timer",
+      "hazards": [
+        "falling_floor_tiles",
+        "slippery_ice",
+        "sticky_mud"
+      ],
+      "twist": "speed_boost_zones",
+      "theme": "royal_classic",
+      "fingerprint": "df8933d152b34aaa87a721f17ee76c9af0c516ec6e9c17ff68ae760d99209368",
+      "season": 1,
+      "race": 27,
+      "stage": "play_in",
+      "winner": "grumble",
+      "line_ids": [
+        "intro_playoff:0",
+        "winner:2",
+        "outro:0",
+        "overtime:1",
+        "final3:0",
+        "speed:1",
+        "trait:0",
+        "filler_hero:2",
+        "filler_ot:0",
+        "filler:7"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "ce574ea5bc06760ae452e75e248f98b31c57f3e0",
+        "seed": 66718,
+        "sim_seed": 66718006,
+        "recipe": {
+          "seed": 66718,
+          "mode": "SIDE_VIEW",
+          "arena": "crusher_gauntlet",
+          "goal": "survive_timer",
+          "hazards": [
+            "falling_floor_tiles",
+            "slippery_ice",
+            "sticky_mud"
+          ],
+          "twist": "speed_boost_zones",
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 489323624,
+            "single_winner": true,
+            "gauntlet_bays": 11,
+            "timer": 22.4,
+            "twist_at": 10.8
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "blaze"
+        },
+        "heroes": [
+          "juggernaut",
+          "pip",
+          "floater",
+          "dash",
+          "grumble",
+          "glitch",
+          "sly"
+        ],
+        "extras": [],
+        "ranking": [
+          "grumble",
+          "dash",
+          "glitch",
+          "sly",
+          "pip",
+          "juggernaut",
+          "floater"
+        ],
+        "winner": "grumble",
+        "resolved_at": 28.0,
+        "elims": [
+          {
+            "t": 18.633,
+            "actors": [
+              "floater"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 20.533,
+            "actors": [
+              "juggernaut"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 25.0,
+            "actors": [
+              "pip",
+              "sly"
+            ],
+            "cause": "sudden_death",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 26.733,
+            "actors": [
+              "sly",
+              "glitch"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 27.133,
+            "actors": [
+              "glitch",
+              "sly"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 28.0,
+            "actors": [
+              "dash"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          }
+        ]
+      },
+      "utc_date": "2026-12-22",
+      "ist_date": "2026-12-22",
+      "published_utc": "2026-12-22T13:00:08Z",
+      "published": true,
+      "youtube_id": "nyRLo5ww-Pk",
+      "instagram_id": "18134303044888268"
     }
   ]
 }
