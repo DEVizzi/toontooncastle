@@ -1,14 +1,14 @@
 {
   "season_number": 1,
-  "race_number": 28,
-  "total_day": 28,
+  "race_number": 29,
+  "total_day": 29,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
     "bonk": {
       "points": 79,
-      "wins": 4,
-      "kos": 26,
+      "wins": 5,
+      "kos": 27,
       "races": 26,
       "rank_sum": 124
     },
@@ -83,8 +83,8 @@
       "boing"
     ],
     "wildcard_winner": "grumble",
-    "q1_winner": null,
-    "q1_loser": null,
+    "q1_winner": "bonk",
+    "q1_loser": "magneto",
     "q2_advancers": [],
     "finalists": [],
     "champion": null

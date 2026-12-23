@@ -6624,6 +6624,84 @@
       "published": true,
       "youtube_id": "nyRLo5ww-Pk",
       "instagram_id": "18134303044888268"
+    },
+    {
+      "day": 28,
+      "mode": "TOP_DOWN",
+      "arena": "duel_dome",
+      "goal": "last_one_standing",
+      "hazards": [],
+      "twist": null,
+      "theme": "royal_classic",
+      "fingerprint": "27a7493e86345266d2198c37334e47ce05683261635cbe00ebf5a909610e6587",
+      "season": 1,
+      "race": 28,
+      "stage": "qualifier_1",
+      "winner": "bonk",
+      "line_ids": [
+        "intro_playoff:1",
+        "winner:0",
+        "outro:0",
+        "overtime:1",
+        "first_hero:1",
+        "speed:0",
+        "filler_hero:2"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "21d48c3e03669924d173a3e58466abfeb1d836d0",
+        "seed": 16239,
+        "sim_seed": 16239006,
+        "recipe": {
+          "seed": 16239,
+          "mode": "TOP_DOWN",
+          "arena": "duel_dome",
+          "goal": "last_one_standing",
+          "hazards": [],
+          "twist": null,
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 763613221,
+            "single_winner": true,
+            "radius": 330
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": null
+        },
+        "heroes": [
+          "magneto",
+          "bonk"
+        ],
+        "extras": [],
+        "ranking": [
+          "bonk",
+          "magneto"
+        ],
+        "winner": "bonk",
+        "resolved_at": 17.467,
+        "elims": [
+          {
+            "t": 16.9,
+            "actors": [
+              "magneto",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-23",
+      "ist_date": "2026-12-23",
+      "published_utc": "2026-12-23T13:00:08Z",
+      "published": true,
+      "youtube_id": "tLW7uzHxyQU",
+      "instagram_id": "18139678996782227"
     }
   ]
 }
