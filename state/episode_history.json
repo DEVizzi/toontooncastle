@@ -6702,6 +6702,104 @@
       "published": true,
       "youtube_id": "tLW7uzHxyQU",
       "instagram_id": "18139678996782227"
+    },
+    {
+      "day": 29,
+      "mode": "SIDE_VIEW",
+      "arena": "pachinko_drop",
+      "goal": "survive_timer",
+      "hazards": [
+        "falling_floor_tiles",
+        "rolling_boulders"
+      ],
+      "twist": "speed_boost_zones",
+      "theme": "royal_classic",
+      "fingerprint": "dbcbae20349c065e4414f1afd4f97aa14e5fa3254f673515a8600c2beecdfe24",
+      "season": 1,
+      "race": 29,
+      "stage": "qualifier_2",
+      "winner": "magneto",
+      "line_ids": [
+        "intro_playoff:1",
+        "winner:0",
+        "outro_q2:1",
+        "overtime:1",
+        "first_hero:2",
+        "twist:0",
+        "speed:0",
+        "filler_hero:2",
+        "filler:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "eef3f747bd95de87748b85c172ecf6ecbee82b9d",
+        "seed": 21531,
+        "sim_seed": 21531007,
+        "recipe": {
+          "seed": 21531,
+          "mode": "SIDE_VIEW",
+          "arena": "pachinko_drop",
+          "goal": "survive_timer",
+          "hazards": [
+            "falling_floor_tiles",
+            "rolling_boulders"
+          ],
+          "twist": "speed_boost_zones",
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 21875796,
+            "single_winner": true,
+            "shelves": 21,
+            "timer": 19.9,
+            "twist_at": 10.4
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "dash"
+        },
+        "heroes": [
+          "magneto",
+          "boing",
+          "grumble"
+        ],
+        "extras": [],
+        "ranking": [
+          "magneto",
+          "boing",
+          "grumble"
+        ],
+        "winner": "magneto",
+        "resolved_at": 16.767,
+        "elims": [
+          {
+            "t": 3.6,
+            "actors": [
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 16.767,
+            "actors": [
+              "boing"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          }
+        ]
+      },
+      "utc_date": "2026-12-24",
+      "ist_date": "2026-12-24",
+      "published_utc": "2026-12-24T13:00:09Z",
+      "published": true,
+      "youtube_id": "88eVht7CMqw",
+      "instagram_id": "18015711497778327"
     }
   ]
 }

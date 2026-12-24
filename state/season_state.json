@@ -1,7 +1,7 @@
 {
   "season_number": 1,
-  "race_number": 29,
-  "total_day": 29,
+  "race_number": 30,
+  "total_day": 30,
   "theme": "royal_classic",
   "reigning_champion": null,
   "stats": {
@@ -49,7 +49,7 @@
     },
     "magneto": {
       "points": 89,
-      "wins": 5,
+      "wins": 6,
       "kos": 23,
       "races": 26,
       "rank_sum": 108
@@ -85,8 +85,15 @@
     "wildcard_winner": "grumble",
     "q1_winner": "bonk",
     "q1_loser": "magneto",
-    "q2_advancers": [],
-    "finalists": [],
+    "q2_advancers": [
+      "magneto",
+      "boing"
+    ],
+    "finalists": [
+      "bonk",
+      "magneto",
+      "boing"
+    ],
     "champion": null
   }
 }
