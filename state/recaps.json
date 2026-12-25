@@ -23,6 +23,19 @@
       "duration_s": 513.47,
       "replayed": "10/10",
       "posted_utc": "2026-12-13T13:43:03+00:00"
+    },
+    "s1_part3": {
+      "video_id": "TL6vkjNG-fw",
+      "url": "https://www.youtube.com/watch?v=TL6vkjNG-fw",
+      "title": "Season 1 FINALE: Playoffs + Grand Final \ud83d\udc51 The Tuno Report | ToonToonCastle",
+      "season": 1,
+      "kind": "part3",
+      "start_race": 21,
+      "end_race": 30,
+      "duration_s": 500.69,
+      "replayed": "10/10",
+      "posted_utc": "2026-12-25T14:25:34+00:00",
+      "scheduled_publish_at": "2026-12-26T13:00:00Z"
     }
   }
 }
