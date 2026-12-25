@@ -1,99 +1,120 @@
 {
-  "season_number": 1,
-  "race_number": 30,
-  "total_day": 30,
-  "theme": "royal_classic",
-  "reigning_champion": null,
+  "season_number": 2,
+  "race_number": 1,
+  "total_day": 31,
+  "theme": "frostbite_siege",
+  "reigning_champion": "bonk",
   "stats": {
     "bonk": {
-      "points": 79,
-      "wins": 5,
-      "kos": 27,
-      "races": 26,
-      "rank_sum": 124
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "pip": {
-      "points": 41,
-      "wins": 2,
-      "kos": 14,
-      "races": 26,
-      "rank_sum": 156
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "boing": {
-      "points": 71,
-      "wins": 5,
-      "kos": 9,
-      "races": 26,
-      "rank_sum": 140
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "sly": {
-      "points": 25,
+      "points": 0,
       "wins": 0,
-      "kos": 17,
-      "races": 26,
-      "rank_sum": 153
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "grumble": {
-      "points": 37,
-      "wins": 1,
-      "kos": 19,
-      "races": 26,
-      "rank_sum": 150
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "dash": {
-      "points": 38,
-      "wins": 3,
-      "kos": 7,
-      "races": 26,
-      "rank_sum": 174
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "magneto": {
-      "points": 89,
-      "wins": 6,
-      "kos": 23,
-      "races": 26,
-      "rank_sum": 108
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "floater": {
-      "points": 41,
-      "wins": 2,
-      "kos": 9,
-      "races": 26,
-      "rank_sum": 145
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "juggernaut": {
-      "points": 65,
-      "wins": 3,
-      "kos": 32,
-      "races": 26,
-      "rank_sum": 136
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     },
     "glitch": {
-      "points": 32,
-      "wins": 2,
-      "kos": 7,
-      "races": 26,
-      "rank_sum": 144
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
+    },
+    "zap": {
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
+    },
+    "goo": {
+      "points": 0,
+      "wins": 0,
+      "kos": 0,
+      "races": 0,
+      "rank_sum": 0
     }
   },
   "playoff": {
-    "seeds": [
-      "magneto",
-      "bonk",
-      "boing"
-    ],
-    "wildcard_winner": "grumble",
-    "q1_winner": "bonk",
-    "q1_loser": "magneto",
-    "q2_advancers": [
-      "magneto",
-      "boing"
-    ],
-    "finalists": [
-      "bonk",
-      "magneto",
-      "boing"
-    ],
+    "seeds": [],
+    "wildcard_winner": null,
+    "q1_winner": null,
+    "q1_loser": null,
+    "q2_advancers": [],
+    "finalists": [],
     "champion": null
-  }
+  },
+  "roster": [
+    "bonk",
+    "pip",
+    "boing",
+    "sly",
+    "grumble",
+    "dash",
+    "magneto",
+    "floater",
+    "juggernaut",
+    "glitch",
+    "zap",
+    "goo"
+  ],
+  "rookies": [
+    "zap",
+    "goo"
+  ]
 }

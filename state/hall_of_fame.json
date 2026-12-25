@@ -1,3 +1,106 @@
 {
-  "seasons": []
+  "seasons": [
+    {
+      "season_number": 1,
+      "theme": "royal_classic",
+      "champion": "bonk",
+      "finalists": [
+        "bonk",
+        "magneto",
+        "boing"
+      ],
+      "standings": [
+        {
+          "rank": 1,
+          "hero": "magneto",
+          "points": 89,
+          "wins": 6,
+          "kos": 23,
+          "races": 26,
+          "rank_sum": 108
+        },
+        {
+          "rank": 2,
+          "hero": "bonk",
+          "points": 79,
+          "wins": 6,
+          "kos": 29,
+          "races": 26,
+          "rank_sum": 124
+        },
+        {
+          "rank": 3,
+          "hero": "boing",
+          "points": 71,
+          "wins": 5,
+          "kos": 9,
+          "races": 26,
+          "rank_sum": 140
+        },
+        {
+          "rank": 4,
+          "hero": "juggernaut",
+          "points": 65,
+          "wins": 3,
+          "kos": 32,
+          "races": 26,
+          "rank_sum": 136
+        },
+        {
+          "rank": 5,
+          "hero": "pip",
+          "points": 41,
+          "wins": 2,
+          "kos": 14,
+          "races": 26,
+          "rank_sum": 156
+        },
+        {
+          "rank": 6,
+          "hero": "floater",
+          "points": 41,
+          "wins": 2,
+          "kos": 9,
+          "races": 26,
+          "rank_sum": 145
+        },
+        {
+          "rank": 7,
+          "hero": "dash",
+          "points": 38,
+          "wins": 3,
+          "kos": 7,
+          "races": 26,
+          "rank_sum": 174
+        },
+        {
+          "rank": 8,
+          "hero": "grumble",
+          "points": 37,
+          "wins": 1,
+          "kos": 19,
+          "races": 26,
+          "rank_sum": 150
+        },
+        {
+          "rank": 9,
+          "hero": "glitch",
+          "points": 32,
+          "wins": 2,
+          "kos": 7,
+          "races": 26,
+          "rank_sum": 144
+        },
+        {
+          "rank": 10,
+          "hero": "sly",
+          "points": 25,
+          "wins": 0,
+          "kos": 17,
+          "races": 26,
+          "rank_sum": 153
+        }
+      ]
+    }
+  ]
 }

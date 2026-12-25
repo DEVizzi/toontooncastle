@@ -6800,6 +6800,95 @@
       "published": true,
       "youtube_id": "88eVht7CMqw",
       "instagram_id": "18015711497778327"
+    },
+    {
+      "day": 30,
+      "mode": "TOP_DOWN",
+      "arena": "triangle_throne",
+      "goal": "last_one_standing",
+      "hazards": [],
+      "twist": null,
+      "theme": "royal_classic",
+      "fingerprint": "1b07b28d78276e7b34b5c259cde72a9f1197c3d1f301261ede85a805b5094773",
+      "season": 1,
+      "race": 30,
+      "stage": "grand_final",
+      "winner": "bonk",
+      "line_ids": [
+        "intro_final:1",
+        "winner_champion:0",
+        "outro_final:1",
+        "overtime:1",
+        "speed:0",
+        "filler_hero:0"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "9af499ef7649ed1ee07b33b90cbdf03bfbaf420b",
+        "seed": 31814,
+        "sim_seed": 31814012,
+        "recipe": {
+          "seed": 31814,
+          "mode": "TOP_DOWN",
+          "arena": "triangle_throne",
+          "goal": "last_one_standing",
+          "hazards": [],
+          "twist": null,
+          "theme": "royal_classic",
+          "params": {
+            "layout_seed": 887873954,
+            "single_winner": true,
+            "radius": 520
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "rumble_final",
+          "finale": true,
+          "favour": null
+        },
+        "heroes": [
+          "bonk",
+          "magneto",
+          "boing"
+        ],
+        "extras": [],
+        "ranking": [
+          "bonk",
+          "magneto",
+          "boing"
+        ],
+        "winner": "bonk",
+        "resolved_at": 16.633,
+        "elims": [
+          {
+            "t": 1.467,
+            "actors": [
+              "boing",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 16.067,
+            "actors": [
+              "magneto",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-25",
+      "ist_date": "2026-12-25",
+      "published_utc": "2026-12-25T13:00:09Z",
+      "published": true,
+      "youtube_id": "9xBOUmbdI3I",
+      "instagram_id": "18059097479595917"
     }
   ]
 }
