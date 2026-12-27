@@ -7091,6 +7091,209 @@
       "published": true,
       "youtube_id": "J3uOByTh8-8",
       "instagram_id": "17983514385195149"
+    },
+    {
+      "day": 32,
+      "mode": "SIDE_VIEW",
+      "arena": "bouncy_pad_field",
+      "goal": "reach_finish",
+      "hazards": [
+        "falling_floor_tiles",
+        "wind_gusts"
+      ],
+      "twist": "speed_boost_zones",
+      "theme": "frostbite_siege",
+      "fingerprint": "12aefd9e32e0dad0ba4dd3e4e6712f7bfe136dd32573e88f615beb1d76bfc806",
+      "season": 2,
+      "race": 2,
+      "stage": "league",
+      "winner": "bonk",
+      "line_ids": [
+        "winner:2",
+        "outro:2",
+        "kill.sly:0",
+        "twist:0",
+        "final3:1",
+        "lead:0",
+        "roast.juggernaut:1",
+        "trait:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "39a989b1e9565a488d6ca94d33e0c715fdb7180b",
+        "seed": 23377,
+        "sim_seed": 23377005,
+        "recipe": {
+          "seed": 23377,
+          "mode": "SIDE_VIEW",
+          "arena": "bouncy_pad_field",
+          "goal": "reach_finish",
+          "hazards": [
+            "falling_floor_tiles",
+            "wind_gusts"
+          ],
+          "twist": "speed_boost_zones",
+          "theme": "frostbite_siege",
+          "params": {
+            "layout_seed": 1210438401,
+            "single_winner": true,
+            "pads": 32,
+            "twist_at": 7.6
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "dash"
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch",
+          "zap",
+          "goo"
+        ],
+        "extras": [],
+        "ranking": [
+          "bonk",
+          "magneto",
+          "juggernaut",
+          "boing",
+          "floater",
+          "grumble",
+          "zap",
+          "pip",
+          "glitch",
+          "sly",
+          "goo",
+          "dash"
+        ],
+        "winner": "bonk",
+        "resolved_at": 14.533,
+        "elims": [
+          {
+            "t": 3.1,
+            "actors": [
+              "dash",
+              "goo"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 3.5,
+            "actors": [
+              "goo",
+              "sly"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 3.7,
+            "actors": [
+              "sly",
+              "goo"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 4.2,
+            "actors": [
+              "glitch",
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 5.0,
+            "actors": [
+              "pip",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 6.3,
+            "actors": [
+              "zap",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 7.2,
+            "actors": [
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 9.6,
+            "actors": [
+              "floater"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 11.267,
+            "actors": [
+              "boing",
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 13.033,
+            "actors": [
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 14.533,
+            "actors": [
+              "magneto",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2026-12-27",
+      "ist_date": "2026-12-27",
+      "published_utc": "2026-12-27T13:00:07Z",
+      "published": true,
+      "youtube_id": "FPRnfi-Ekwk",
+      "instagram_id": "17974831881077798"
     }
   ]
 }

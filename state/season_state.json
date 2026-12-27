@@ -1,93 +1,93 @@
 {
   "season_number": 2,
-  "race_number": 2,
-  "total_day": 32,
+  "race_number": 3,
+  "total_day": 33,
   "theme": "frostbite_siege",
   "reigning_champion": "bonk",
   "stats": {
     "bonk": {
-      "points": 10,
-      "wins": 1,
-      "kos": 1,
-      "races": 1,
-      "rank_sum": 1
+      "points": 22,
+      "wins": 2,
+      "kos": 4,
+      "races": 2,
+      "rank_sum": 2
     },
     "pip": {
       "points": 0,
       "wins": 0,
       "kos": 1,
-      "races": 1,
-      "rank_sum": 9
+      "races": 2,
+      "rank_sum": 17
     },
     "boing": {
       "points": 0,
       "wins": 0,
       "kos": 0,
-      "races": 1,
-      "rank_sum": 11
+      "races": 2,
+      "rank_sum": 15
     },
     "sly": {
       "points": 0,
       "wins": 0,
-      "kos": 0,
-      "races": 1,
-      "rank_sum": 12
+      "kos": 1,
+      "races": 2,
+      "rank_sum": 22
     },
     "grumble": {
       "points": 7,
       "wins": 0,
       "kos": 2,
-      "races": 1,
-      "rank_sum": 2
+      "races": 2,
+      "rank_sum": 8
     },
     "dash": {
       "points": 0,
       "wins": 0,
       "kos": 0,
-      "races": 1,
-      "rank_sum": 8
+      "races": 2,
+      "rank_sum": 20
     },
     "magneto": {
-      "points": 0,
+      "points": 5,
       "wins": 0,
       "kos": 0,
-      "races": 1,
-      "rank_sum": 10
+      "races": 2,
+      "rank_sum": 12
     },
     "floater": {
       "points": 0,
       "wins": 0,
       "kos": 0,
-      "races": 1,
-      "rank_sum": 7
+      "races": 2,
+      "rank_sum": 12
     },
     "juggernaut": {
-      "points": 0,
+      "points": 3,
       "wins": 0,
-      "kos": 1,
-      "races": 1,
-      "rank_sum": 4
+      "kos": 3,
+      "races": 2,
+      "rank_sum": 7
     },
     "glitch": {
       "points": 0,
       "wins": 0,
       "kos": 0,
-      "races": 1,
-      "rank_sum": 6
+      "races": 2,
+      "rank_sum": 15
     },
     "zap": {
       "points": 3,
       "wins": 0,
       "kos": 1,
-      "races": 1,
-      "rank_sum": 3
+      "races": 2,
+      "rank_sum": 10
     },
     "goo": {
       "points": 0,
       "wins": 0,
-      "kos": 1,
-      "races": 1,
-      "rank_sum": 5
+      "kos": 3,
+      "races": 2,
+      "rank_sum": 16
     }
   },
   "playoff": {
