@@ -8107,6 +8107,207 @@
       "published": true,
       "youtube_id": "iybSwwrrPvU",
       "instagram_id": "18131273707905723"
+    },
+    {
+      "day": 37,
+      "mode": "SIDE_VIEW",
+      "arena": "seesaw_gauntlet",
+      "goal": "reach_finish",
+      "hazards": [
+        "lava_floor",
+        "wind_gusts"
+      ],
+      "twist": "heavy_gravity",
+      "theme": "frostbite_siege",
+      "fingerprint": "50f001b49be276375b13a93520d88acefb2fd097ab6d0cf9bb858c66295a4eee",
+      "season": 2,
+      "race": 7,
+      "stage": "league",
+      "winner": "grumble",
+      "line_ids": [
+        "winner_carnage:0",
+        "outro:0",
+        "overtime:1",
+        "kill.boing:0",
+        "kill.juggernaut:0",
+        "trait:1",
+        "filler_hero:0",
+        "filler_ot:0"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "01f2cce9dec8e93513d3d19c3dbb82b76222ddcf",
+        "seed": 78642,
+        "sim_seed": 78642000,
+        "recipe": {
+          "seed": 78642,
+          "mode": "SIDE_VIEW",
+          "arena": "seesaw_gauntlet",
+          "goal": "reach_finish",
+          "hazards": [
+            "lava_floor",
+            "wind_gusts"
+          ],
+          "twist": "heavy_gravity",
+          "theme": "frostbite_siege",
+          "params": {
+            "layout_seed": 1264068121,
+            "single_winner": true,
+            "seesaws": 15,
+            "twist_at": 8.1
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "bonk"
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch",
+          "zap",
+          "goo"
+        ],
+        "extras": [],
+        "ranking": [
+          "grumble",
+          "dash",
+          "juggernaut",
+          "boing",
+          "floater",
+          "zap",
+          "bonk",
+          "magneto",
+          "sly",
+          "goo",
+          "glitch",
+          "pip"
+        ],
+        "winner": "grumble",
+        "resolved_at": 18.833,
+        "elims": [
+          {
+            "t": 2.9,
+            "actors": [
+              "pip"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 3.3,
+            "actors": [
+              "glitch",
+              "boing"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 3.9,
+            "actors": [
+              "goo",
+              "dash"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 4.9,
+            "actors": [
+              "sly",
+              "magneto"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 8.0,
+            "actors": [
+              "magneto",
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 8.5,
+            "actors": [
+              "bonk",
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 8.9,
+            "actors": [
+              "zap",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 10.133,
+            "actors": [
+              "floater"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 14.7,
+            "actors": [
+              "boing"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 18.233,
+            "actors": [
+              "juggernaut"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 18.833,
+            "actors": [
+              "dash"
+            ],
+            "cause": "left_behind",
+            "hero": true,
+            "by_hero": false
+          }
+        ]
+      },
+      "utc_date": "2027-01-01",
+      "ist_date": "2027-01-01",
+      "published_utc": "2027-01-01T13:00:08Z",
+      "published": true,
+      "youtube_id": "EiCCRsUOlfo",
+      "instagram_id": "17977673445192150"
     }
   ]
 }
