@@ -8308,6 +8308,208 @@
       "published": true,
       "youtube_id": "EiCCRsUOlfo",
       "instagram_id": "17977673445192150"
+    },
+    {
+      "day": 38,
+      "mode": "TOP_DOWN",
+      "arena": "maze_corridors",
+      "goal": "survive_timer",
+      "hazards": [
+        "spinning_bars"
+      ],
+      "twist": "slippery_floor",
+      "theme": "frostbite_siege",
+      "fingerprint": "d8aa75c58f9fddc51d4e281e5304eea9d670a14a01b2caef0228cc64778a3532",
+      "season": 2,
+      "race": 8,
+      "stage": "league",
+      "winner": "magneto",
+      "line_ids": [
+        "winner:1",
+        "outro:2",
+        "kill.bonk:1",
+        "kill.grumble:1",
+        "twist:1",
+        "trait:0",
+        "filler_lead:1"
+      ],
+      "cliches": [],
+      "recap": {
+        "v": 1,
+        "code_sha": "37790ae4edafac8452e282be80b9465ab8ab9481",
+        "seed": 55296,
+        "sim_seed": 55296001,
+        "recipe": {
+          "seed": 55296,
+          "mode": "TOP_DOWN",
+          "arena": "maze_corridors",
+          "goal": "survive_timer",
+          "hazards": [
+            "spinning_bars"
+          ],
+          "twist": "slippery_floor",
+          "theme": "frostbite_siege",
+          "params": {
+            "layout_seed": 1609369893,
+            "single_winner": true,
+            "half": 408,
+            "rings": 2,
+            "timer": 19.9,
+            "twist_at": 10.1
+          },
+          "two_stage": false,
+          "flash_forward": false,
+          "episode_kind": "spotlight",
+          "finale": false,
+          "favour": "grumble"
+        },
+        "heroes": [
+          "bonk",
+          "pip",
+          "boing",
+          "sly",
+          "grumble",
+          "dash",
+          "magneto",
+          "floater",
+          "juggernaut",
+          "glitch",
+          "zap",
+          "goo"
+        ],
+        "extras": [],
+        "ranking": [
+          "magneto",
+          "grumble",
+          "bonk",
+          "juggernaut",
+          "boing",
+          "zap",
+          "floater",
+          "sly",
+          "goo",
+          "pip",
+          "dash",
+          "glitch"
+        ],
+        "winner": "magneto",
+        "resolved_at": 13.667,
+        "elims": [
+          {
+            "t": 1.7,
+            "actors": [
+              "glitch",
+              "pip"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 1.733,
+            "actors": [
+              "pip",
+              "glitch"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 1.733,
+            "actors": [
+              "dash"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 2.0,
+            "actors": [
+              "goo",
+              "sly"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 2.1,
+            "actors": [
+              "sly",
+              "goo"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 2.233,
+            "actors": [
+              "floater",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 6.067,
+            "actors": [
+              "zap"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 6.767,
+            "actors": [
+              "boing",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 10.767,
+            "actors": [
+              "juggernaut"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": false
+          },
+          {
+            "t": 12.533,
+            "actors": [
+              "bonk",
+              "grumble"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          },
+          {
+            "t": 13.1,
+            "actors": [
+              "grumble",
+              "bonk"
+            ],
+            "cause": "fell",
+            "hero": true,
+            "by_hero": true
+          }
+        ]
+      },
+      "utc_date": "2027-01-02",
+      "ist_date": "2027-01-02",
+      "published_utc": "2027-01-02T13:00:08Z",
+      "published": true,
+      "youtube_id": "vkLjzEBW-Ig",
+      "instagram_id": "18409223662204098"
     }
   ]
 }
